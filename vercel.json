@@ -1,0 +1,48 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.7.4"
+    }
+  },
+  "routes": [
+    {
+      "src": "/images/(.*)",
+      "dest": "/public/images/$1"
+    },
+    {
+      "src": "/js/(.*)",
+      "dest": "/public/js/$1"
+    },
+    {
+      "src": "/favicon.ico",
+      "dest": "/public/favicon.ico"
+    },
+    {
+      "src": "/robots.txt",
+      "dest": "/public/robots.txt"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.php"
+    }
+  ],
+  "env": {
+    "APP_NAME": "Velammal Bodhi Campus - Vellore",
+    "APP_ENV": "production",
+    "APP_DEBUG": "false",
+    "APP_KEY": "base64:7kM7K6pObPrc9wISKClcfzqmB6sdMTslF4CZttGBRlI=",
+    "LOG_CHANNEL": "stderr",
+    "SESSION_DRIVER": "cookie",
+    "CACHE_STORE": "array",
+    "DB_CONNECTION": "sqlite",
+    "DB_DATABASE": "/tmp/database.sqlite",
+    "VIEW_COMPILED_PATH": "/tmp/views",
+    "ZOHO_WEBFORM_ACTION_URL": "https://crm.zoho.in/crm/WebToLeadForm",
+    "ZOHO_XNQSJSDP": "52007449f1ef4a328e540a7bededdfd5913735db4b87583db12ddde39da25e16",
+    "ZOHO_XMIWTLD": "a2c6f32baf0ed1983cea4b255130efc0a94c23268ff1c1f82fc060e7b0c29c3b72e0fd10c0c52883a527406a6dbb21f9",
+    "ZOHO_ACTION_TYPE": "TGVhZHM=",
+    "ZOHO_PREFERRED_CAMPUS": "VBC - Vellore"
+  }
+}
