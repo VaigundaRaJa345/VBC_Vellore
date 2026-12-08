@@ -1,0 +1,151 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Campus;
+use App\Models\EventPopup;
+use App\Models\SiteSetting;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Tests\TestCase;
+
+class AdminCmsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_requires_authentication_and_accepts_configured_credentials(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->get('/admin')->assertRedirect('/admin/login');
+
+        $this->post('/admin/login', [
+            'email' => 'vbcvellore@gmail.com',
+            'password' => 'Vbcvellore@123',
+        ])->assertRedirect('/admin');
+
+        $this->get('/admin')->assertStatus(200)->assertSee('Campus Dashboard');
+        $this->get('/admin/super')->assertStatus(403);
+    }
+
+    public function test_super_admin_can_login_switch_campuses_and_add_new_campus(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->post('/admin/login', [
+            'email' => 'superadmin@velammal.com',
+            'password' => 'SuperAdmin@2026',
+        ])->assertRedirect('/admin/super');
+
+        $this->get('/admin/super')
+            ->assertStatus(200)
+            ->assertSee('Super Admin Dashboard')
+            ->assertSee('Velammal Bodhi Campus – Vellore')
+            ->assertSee('Velammal Bodhi Campus – Ponneri');
+
+        $ponneri = Campus::where('slug', 'ponneri')->firstOrFail();
+
+        $this->post('/admin/super/switch-campus', [
+            'campus_id' => $ponneri->id,
+        ])->assertRedirect('/admin');
+
+        $this->get('/admin')
+            ->assertStatus(200)
+            ->assertSee('Velammal Bodhi Campus – Ponneri');
+
+        $this->post('/admin/super/campuses', [
+            'name' => 'Velammal Bodhi Campus – Madurai',
+            'slug' => 'madurai',
+            'domain' => 'https://vbcmadurai.com',
+            'preferred_campus_value' => 'VBC - Madurai',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('campuses', ['slug' => 'madurai']);
+    }
+
+    public function test_disclosure_page_renders_all_seven_cbse_sections(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $response = $this->get('/disclosures');
+        $response->assertStatus(200);
+        $response->assertSee('GENERAL INFORMATION:');
+        $response->assertSee('DOCUMENTS AND INFORMATION:');
+        $response->assertSee('RESULT AND ACADEMICS');
+        $response->assertSee('RESULT CLASS: X');
+        $response->assertSee('RESULT CLASS: XII');
+        $response->assertSee('STAFF (TEACHING):');
+        $response->assertSee('SCHOOL INFRASTRUCTURE:');
+    }
+
+    public function test_admin_can_manage_footer_and_single_active_event_popup(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->post('/admin/login', [
+            'email' => 'vbcvellore@gmail.com',
+            'password' => 'Vbcvellore@123',
+        ]);
+
+        // Footer update
+        $this->post('/admin/footer', [
+            'footer_mission' => 'Updated Vellore Campus Mission',
+            'footer_address' => 'Vellore Campus Address',
+            'footer_phones' => '+91 81243 51111',
+            'footer_email' => 'vellore@velammalbodhicampus.com',
+        ])->assertRedirect();
+
+        $this->assertSame('Updated Vellore Campus Mission', SiteSetting::getValue('footer_mission'));
+        $this->get('/')->assertSee('Updated Vellore Campus Mission');
+
+        // Event pop-ups: only one active at a time
+        $this->post('/admin/popups', [
+            'title' => 'First Event',
+            'photo' => UploadedFile::fake()->image('event1.jpg'),
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $this->post('/admin/popups', [
+            'title' => 'Second Event',
+            'photo' => UploadedFile::fake()->image('event2.jpg'),
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $this->assertSame(1, EventPopup::where('is_active', true)->count());
+        $this->assertTrue(EventPopup::where('title', 'Second Event')->first()->is_active);
+    }
+
+    public function test_analytics_tracks_visits_live_users_locations_and_enquiries(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->withHeaders(['CF-IPCountry' => 'IN', 'CF-IPCity' => 'Vellore'])
+            ->get('/')
+            ->assertStatus(200);
+
+        $this->withHeaders(['CF-IPCountry' => 'IN', 'CF-IPCity' => 'Vellore'])
+            ->postJson('/api/v1/track/enquiry', [
+                'campus_slug' => 'vellore',
+                'page_path' => '/enquire',
+                'lead_source' => 'Website',
+                'grade' => 'VI',
+            ])->assertStatus(201);
+
+        $this->post('/admin/login', [
+            'email' => 'superadmin@velammal.com',
+            'password' => 'SuperAdmin@2026',
+        ]);
+
+        $this->get('/admin/super')
+            ->assertStatus(200)
+            ->assertSee('Network Live Users')
+            ->assertSee('Vellore, IN');
+
+        $this->get('/admin')
+            ->assertStatus(200)
+            ->assertSee('Live Users (5m)')
+            ->assertSee('Enquiries Received')
+            ->assertSee('Vellore, IN');
+    }
+}

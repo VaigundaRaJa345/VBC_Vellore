@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Achievement;
+use App\Models\Campus;
+use App\Models\DisclosureItem;
+use App\Models\EnquiryLog;
+use App\Models\EventPopup;
+use App\Models\GalleryItem;
+use App\Models\SiteVisit;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class SuperAdminController extends Controller
+{
+    private function ensureSuperAdmin(): void
+    {
+        if (! Auth::user()?->isSuperAdmin()) {
+            abort(403, 'Super Admin access required.');
+        }
+    }
+
+    public function index(): View
+    {
+        $this->ensureSuperAdmin();
+
+        $fiveMinutesAgo = now()->subMinutes(5);
+
+        $campuses = Campus::orderBy('name')->get()->map(function (Campus $campus) use ($fiveMinutesAgo) {
+            $campus->achievements_count = Achievement::where('campus_id', $campus->id)->count();
+            $campus->disclosures_count = DisclosureItem::where('campus_id', $campus->id)->whereNotNull('document_path')->count();
+            $campus->gallery_count = GalleryItem::where('campus_id', $campus->id)->count();
+            $campus->active_popup = EventPopup::where('campus_id', $campus->id)->where('is_active', true)->first();
+            $campus->visits_count = SiteVisit::where('campus_id', $campus->id)->count();
+            $campus->live_users = SiteVisit::where('campus_id', $campus->id)->where('visited_at', '>=', $fiveMinutesAgo)->distinct('session_id')->count('session_id');
+            $campus->enquiries_count = EnquiryLog::where('campus_id', $campus->id)->count();
+
+            return $campus;
+        });
+
+        $networkVisits = SiteVisit::count();
+        $networkLiveUsers = SiteVisit::where('visited_at', '>=', $fiveMinutesAgo)->distinct('session_id')->count('session_id');
+        $networkEnquiries = EnquiryLog::count();
+        $topLocations = SiteVisit::select('city', 'country', DB::raw('COUNT(*) as visits'))
+            ->groupBy('city', 'country')
+            ->orderByDesc('visits')
+            ->limit(8)
+            ->get();
+
+        return view('admin.super-dashboard', [
+            'campuses' => $campuses,
+            'selectedCampusId' => session('admin_campus_id', Campus::where('slug', 'vellore')->value('id')),
+            'networkVisits' => $networkVisits,
+            'networkLiveUsers' => $networkLiveUsers,
+            'networkEnquiries' => $networkEnquiries,
+            'topLocations' => $topLocations,
+        ]);
+    }
+
+    public function switchCampus(Request $request): RedirectResponse
+    {
+        $this->ensureSuperAdmin();
+
+        $validated = $request->validate([
+            'campus_id' => ['required', 'exists:campuses,id'],
+        ]);
+
+        session(['admin_campus_id' => (int) $validated['campus_id']]);
+
+        $campus = Campus::find($validated['campus_id']);
+
+        return redirect()->route('admin.dashboard')
+            ->with('status', 'Switched active campus to ' . $campus->name . '.');
+    }
+
+    public function storeCampus(Request $request): RedirectResponse
+    {
+        $this->ensureSuperAdmin();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:100', 'unique:campuses,slug'],
+            'domain' => ['nullable', 'url', 'max:255'],
+            'preferred_campus_value' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $slug = $validated['slug'] ?: Str::slug($validated['name']);
+
+        $campus = Campus::create([
+            'name' => $validated['name'],
+            'slug' => $slug,
+            'domain' => $validated['domain'] ?? null,
+            'preferred_campus_value' => $validated['preferred_campus_value'] ?? $validated['name'],
+            'is_active' => true,
+        ]);
+
+        session(['admin_campus_id' => $campus->id]);
+
+        return back()->with('status', 'Campus "' . $campus->name . '" created and selected.');
+    }
+}

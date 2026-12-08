@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Achievement;
+use App\Models\Campus;
+use App\Models\DisclosureItem;
+use App\Models\EventPopup;
+use App\Models\GalleryItem;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+
+class PageController extends Controller
+{
+    private function currentCampusId(): ?int
+    {
+        return Campus::where('slug', 'vellore')->value('id');
+    }
+
+    public function home(): View
+    {
+        $campusId = $this->currentCampusId();
+        $achievements = Achievement::published()
+            ->when($campusId, fn ($q) => $q->where(fn ($sub) => $sub->where('campus_id', $campusId)->orWhereNull('campus_id')))
+            ->take(3)
+            ->get();
+        $activePopup = EventPopup::where('is_active', true)
+            ->when($campusId, fn ($q) => $q->where('campus_id', $campusId))
+            ->first();
+
+        return view('pages.home', [
+            'achievements' => $achievements,
+            'activePopup' => $activePopup,
+            'metaTitle' => 'Velammal Bodhi Campus – Vellore | Where Wisdom Meets Ambition',
+            'metaDescription' => 'Velammal Bodhi Campus – Vellore: CBSE Affiliated residential & co-educational school with integrated IIT-JEE, NEET & Olympiad foundation from Grade VI+. Admissions open for 2027–28.',
+        ]);
+    }
+
+    public function about(): View
+    {
+        return view('pages.about', [
+            'metaTitle' => 'About Us | Velammal Bodhi Campus – Vellore',
+            'metaDescription' => 'Discover the Velammal legacy since 1986 and our educational philosophy — Enlightenment Through Education — at Velammal Bodhi Campus – Vellore.',
+        ]);
+    }
+
+    public function academics(): View
+    {
+        return view('pages.academics', [
+            'metaTitle' => 'Academics & Competitive Foundation | Velammal Bodhi Campus – Vellore',
+            'metaDescription' => 'CBSE curriculum with DRTS, VISTO, Olympiad & IIT-JEE / NEET Foundation Programme (Grade VI–XII) at Velammal Bodhi Campus – Vellore.',
+        ]);
+    }
+
+    public function skillDevelopment(): View
+    {
+        return view('pages.skill-development', [
+            'metaTitle' => 'Skill Development, Clubs & Sports | Velammal Bodhi Campus – Vellore',
+            'metaDescription' => 'Robotics, Astronomy, STEM, Entrepreneurship, Martial Arts, Music, Design, and Sports Excellence at Velammal Bodhi Campus – Vellore.',
+        ]);
+    }
+
+    public function gallery(Request $request): View
+    {
+        $campusId = $this->currentCampusId();
+        $category = $request->query('category');
+        $query = GalleryItem::when($campusId, fn ($q) => $q->where('campus_id', $campusId))
+            ->orderByDesc('id');
+        if ($category && in_array($category, ['Campus', 'Labs', 'Sports', 'Events', 'Classrooms'], true)) {
+            $query->where('category', $category);
+        }
+
+        return view('pages.gallery', [
+            'items' => $query->get(),
+            'activeCategory' => $category,
+            'metaTitle' => 'Campus Gallery | Velammal Bodhi Campus – Vellore',
+            'metaDescription' => 'Explore classrooms, laboratories, smart classes, sports grounds, and student life at Velammal Bodhi Campus – Vellore.',
+        ]);
+    }
+
+    public function achievements(Request $request): View
+    {
+        $category = $request->query('category');
+
+        $query = Achievement::published();
+        if ($category && in_array($category, ['Academics', 'Sports', 'Olympiads', 'Cultural'], true)) {
+            $query->where('category', $category);
+        }
+
+        $achievements = $query->paginate(9)->withQueryString();
+
+        return view('pages.achievements', [
+            'achievements' => $achievements,
+            'activeCategory' => $category,
+            'metaTitle' => 'Student Achievements & Campus News | Velammal Bodhi Campus – Vellore',
+            'metaDescription' => 'Celebrating board toppers, Olympiad medalists, NEET/JEE qualifiers, and sports champions at Velammal Bodhi Campus – Vellore.',
+        ]);
+    }
+
+    public function achievementShow(string $slug): View
+    {
+        $achievement = Achievement::where('slug', $slug)
+            ->where('is_published', true)
+            ->firstOrFail();
+
+        return view('pages.achievement-show', [
+            'achievement' => $achievement,
+            'metaTitle' => $achievement->title . ' | Velammal Bodhi Campus – Vellore',
+            'metaDescription' => $achievement->summary,
+        ]);
+    }
+
+    public function admissions(Request $request): View
+    {
+        return view('pages.admissions', [
+            'submitted' => $request->boolean('submitted'),
+            'metaTitle' => 'Admissions 2027–28 | Velammal Bodhi Campus – Vellore',
+            'metaDescription' => 'Apply for 2027–28 admissions at Velammal Bodhi Campus – Vellore. View our 4-step process, grade eligibility, and required documents.',
+        ]);
+    }
+
+    public function enquire(): View
+    {
+        return view('pages.enquire', [
+            'metaTitle' => 'Admissions Enquiry 2027–28 | Velammal Bodhi Campus – Vellore',
+            'metaDescription' => 'Enquire online for 2027–28 admissions at Velammal Bodhi Campus – Vellore (CBSE, Pre-KG to Grade XII).',
+        ]);
+    }
+
+    public function disclosure(): View
+    {
+        $campusId = $this->currentCampusId();
+        $sections = DisclosureItem::when($campusId, fn ($q) => $q->where('campus_id', $campusId))
+            ->orderBy('section')
+            ->orderBy('sr_no')
+            ->get()
+            ->groupBy('section');
+
+        return view('pages.disclosure', [
+            'sections' => $sections,
+            'metaTitle' => 'CBSE Mandatory Public Disclosure | Velammal Bodhi Campus – Vellore',
+            'metaDescription' => 'Mandatory Public Disclosure (Appendix IX) for Velammal Bodhi Campus – Vellore.',
+        ]);
+    }
+
+    public function contact(): View
+    {
+        return view('pages.contact', [
+            'metaTitle' => 'Contact Us | Velammal Bodhi Campus – Vellore',
+            'metaDescription' => 'Reach Velammal Bodhi Campus – Vellore at Ezhil Nagar, Periya Allapuram, Thorapadi Post, Vellore – 632 002 or call +91 81243 51111.',
+        ]);
+    }
+
+    public function sitemap(): Response
+    {
+        $urls = [
+            url('/'),
+            url('/about'),
+            url('/academics'),
+            url('/skill-development'),
+            url('/gallery'),
+            url('/achievements'),
+            url('/admissions'),
+            url('/enquire'),
+            url('/disclosure'),
+            url('/contact'),
+        ];
+
+        $achievements = Achievement::published()->pluck('slug');
+        foreach ($achievements as $slug) {
+            $urls[] = url('/achievements/' . $slug);
+        }
+
+        return response()
+            ->view('pages.sitemap', ['urls' => $urls])
+            ->header('Content-Type', 'application/xml');
+    }
+}

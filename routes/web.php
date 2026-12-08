@@ -1,0 +1,62 @@
+<?php
+
+use App\Http\Controllers\Admin\AdminAchievementController;
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminDisclosureController;
+use App\Http\Controllers\Admin\AdminFooterController;
+use App\Http\Controllers\Admin\AdminGalleryController;
+use App\Http\Controllers\Admin\AdminPopupController;
+use App\Http\Controllers\Admin\SuperAdminController;
+use App\Http\Controllers\PageController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/academics', [PageController::class, 'academics'])->name('academics');
+Route::get('/skill-development', [PageController::class, 'skillDevelopment'])->name('skill-development');
+Route::get('/gallery', [PageController::class, 'gallery'])->name('gallery');
+Route::get('/achievements', [PageController::class, 'achievements'])->name('achievements');
+Route::get('/achievements/{slug}', [PageController::class, 'achievementShow'])->name('achievements.show');
+Route::get('/admissions', [PageController::class, 'admissions'])->name('admissions');
+Route::get('/enquire', [PageController::class, 'enquire'])->name('enquire');
+Route::get('/disclosure', [PageController::class, 'disclosure'])->name('disclosure');
+Route::get('/disclosures', [PageController::class, 'disclosure'])->name('disclosures');
+Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
+
+    Route::middleware('auth')->group(function () {
+        Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+
+        Route::get('/super', [SuperAdminController::class, 'index'])->name('super.index');
+        Route::post('/super/switch-campus', [SuperAdminController::class, 'switchCampus'])->name('super.switch');
+        Route::post('/super/campuses', [SuperAdminController::class, 'storeCampus'])->name('super.campuses.store');
+
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/achievements', [AdminAchievementController::class, 'index'])->name('achievements');
+        Route::post('/achievements', [AdminAchievementController::class, 'store'])->name('achievements.store');
+        Route::delete('/achievements/{achievement}', [AdminAchievementController::class, 'destroy'])->name('achievements.destroy');
+
+        Route::get('/disclosure', [AdminDisclosureController::class, 'index'])->name('disclosure');
+        Route::post('/disclosure/{disclosureItem}', [AdminDisclosureController::class, 'update'])->name('disclosure.update');
+        Route::delete('/disclosure/{disclosureItem}/document', [AdminDisclosureController::class, 'removeDocument'])->name('disclosure.remove-document');
+
+        Route::get('/gallery', [AdminGalleryController::class, 'index'])->name('gallery');
+        Route::post('/gallery', [AdminGalleryController::class, 'store'])->name('gallery.store');
+        Route::delete('/gallery/{galleryItem}', [AdminGalleryController::class, 'destroy'])->name('gallery.destroy');
+
+        Route::get('/footer', [AdminFooterController::class, 'edit'])->name('footer');
+        Route::post('/footer', [AdminFooterController::class, 'update'])->name('footer.update');
+
+        Route::get('/popups', [AdminPopupController::class, 'index'])->name('popups');
+        Route::post('/popups', [AdminPopupController::class, 'store'])->name('popups.store');
+        Route::post('/popups/{eventPopup}/activate', [AdminPopupController::class, 'activate'])->name('popups.activate');
+        Route::post('/popups/{eventPopup}/deactivate', [AdminPopupController::class, 'deactivate'])->name('popups.deactivate');
+        Route::delete('/popups/{eventPopup}', [AdminPopupController::class, 'destroy'])->name('popups.destroy');
+    });
+});
