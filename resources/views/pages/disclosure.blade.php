@@ -8,7 +8,7 @@
 @endphp
 
 <section class="bg-[#FFF8F1] py-16 border-b border-[#F3E8E2]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
         <div>
             <p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#E88820] mb-2">Official Information</p>
             <h1 class="font-serif text-4xl font-bold text-[#901820] mb-3">CBSE Mandatory Disclosures</h1>
@@ -19,10 +19,6 @@
                 <span><strong>Location:</strong> Vellore, Tamil Nadu</span>
             </div>
         </div>
-        <button type="button" onclick="window.print()"
-                class="shrink-0 rounded-sm bg-[#901820] hover:bg-[#6E1118] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider cursor-pointer print:hidden">
-            Print / Save PDF
-        </button>
     </div>
 </section>
 
@@ -63,7 +59,7 @@
                         <tr>
                             <th class="px-6 py-3 w-20">S.No</th>
                             <th class="px-6 py-3">Document Name</th>
-                            <th class="px-6 py-3 w-48">Upload Document</th>
+                            <th class="px-6 py-3 w-48">Document</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#F3E8E2]">
@@ -102,7 +98,7 @@
                         <tr>
                             <th class="px-6 py-3 w-20">S.No</th>
                             <th class="px-6 py-3">Document Name</th>
-                            <th class="px-6 py-3 w-48">Upload Document</th>
+                            <th class="px-6 py-3 w-48">Document</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#F3E8E2]">
