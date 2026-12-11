@@ -35,6 +35,11 @@ class VbcVelloreTest extends TestCase
         $sitemap = $this->get('/sitemap.xml');
         $sitemap->assertStatus(200);
         $sitemap->assertHeader('Content-Type', 'application/xml');
+
+        $this->get('/this-page-does-not-exist-404')
+            ->assertStatus(404)
+            ->assertSee('Page Not')
+            ->assertSee('Back to Home');
     }
 
     public function test_zoho_webform_renders_hidden_preferred_campus_input(): void
