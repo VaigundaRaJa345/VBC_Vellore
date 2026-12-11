@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Concerns\ResolvesAdminCampus;
 use App\Http\Controllers\Controller;
 use App\Models\Achievement;
+use App\Models\AdminActivityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -62,6 +63,8 @@ class AdminAchievementController extends Controller
             'is_published' => true,
             'published_at' => now(),
         ]);
+
+        AdminActivityLog::record('Uploaded Achievement', $validated['title'], $this->activeCampusId(), $request);
 
         return back()->with('status', 'Achievement uploaded successfully.');
     }

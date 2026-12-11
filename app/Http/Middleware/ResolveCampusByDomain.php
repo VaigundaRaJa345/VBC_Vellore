@@ -6,6 +6,7 @@ use App\Models\Campus;
 use App\Services\CampusContext;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class ResolveCampusByDomain
@@ -19,13 +20,12 @@ class ResolveCampusByDomain
 
             // Optional ?campus=<slug> preview query for testing any campus on demo URLs
             if ($slug = $request->query('campus')) {
-                $campus = Campus::where('slug', $slug)->where('is_active', true)->first();
+                $campus = Campus::where('slug', $slug)->first();
             }
 
             if (! $campus) {
                 $host = strtolower(preg_replace('/^www\./', '', $request->getHost()));
-                $campus = Campus::where('is_active', true)
-                    ->whereNotNull('domain')
+                $campus = Campus::whereNotNull('domain')
                     ->get()
                     ->first(function (Campus $c) use ($host) {
                         $campusHost = parse_url($c->domain, PHP_URL_HOST) ?: $c->domain;
@@ -40,6 +40,16 @@ class ResolveCampusByDomain
             }
 
             CampusContext::set($campus);
+
+            // Enforce Super Admin ON/OFF switch on public pages (Super Admin can still preview)
+            if (
+                $campus
+                && ! $campus->is_active
+                && ! $request->is('admin*', 'api*', 'up')
+                && ! Auth::user()?->isSuperAdmin()
+            ) {
+                return response()->view('pages.campus-offline', ['campus' => $campus], 503);
+            }
         } catch (\Throwable $e) {
             // Leave fallback resolution to CampusContext::current()
         }

@@ -83,6 +83,33 @@
         </div>
     </div>
 
+    {{-- Location-Based SEO --}}
+    <div class="bg-white rounded-sm border border-[#F3E8E2] p-6 shadow-sm space-y-4">
+        <h2 class="text-lg font-bold text-[#901820]">2b. Location-Based SEO (Google Search)</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase mb-1">Campus City / Locality</label>
+                <input type="text" name="seo_city" value="{{ $settings['seo_city'] }}" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase mb-1">State</label>
+                <input type="text" name="seo_state" value="{{ $settings['seo_state'] }}" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+            </div>
+        </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase mb-1">SEO Meta Title</label>
+            <input type="text" name="seo_title" value="{{ $settings['seo_title'] }}" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+        </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase mb-1">SEO Meta Description</label>
+            <textarea name="seo_description" rows="2" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">{{ $settings['seo_description'] }}</textarea>
+        </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase mb-1">SEO Keywords (comma separated)</label>
+            <input type="text" name="seo_keywords" value="{{ $settings['seo_keywords'] }}" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+        </div>
+    </div>
+
     {{-- Announcement Ticker --}}
     <div class="bg-white rounded-sm border border-[#F3E8E2] p-6 shadow-sm space-y-3">
         <h2 class="text-lg font-bold text-[#901820]">3. Top Announcement Ticker</h2>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ResolvesAdminCampus;
 use App\Http\Controllers\Controller;
+use App\Models\AdminActivityLog;
 use App\Models\CampusBanner;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
@@ -30,6 +31,11 @@ class AdminHomeController extends Controller
                 'campus_whatsapp' => $g('campus_whatsapp', config('campus.whatsapp')),
                 'campus_maps_url' => $g('campus_maps_url', config('campus.google_maps_url')),
                 'zoho_preferred_campus' => $g('zoho_preferred_campus', config('zoho.preferred_campus')),
+                'seo_city' => $g('seo_city', $this->activeCampus()?->city ?? 'Vellore'),
+                'seo_state' => $g('seo_state', $this->activeCampus()?->state ?? 'Tamil Nadu'),
+                'seo_title' => $g('seo_title', config('campus.name') . ' | Best CBSE School'),
+                'seo_description' => $g('seo_description', config('campus.affiliation')),
+                'seo_keywords' => $g('seo_keywords', config('campus.name')),
                 'ticker_1' => $g('ticker_1', 'Admissions Open 2027–28 — Book a Campus Visit'),
                 'ticker_2' => $g('ticker_2', 'Celebrating Board & Competitive Exam Achievers (IIT-JEE, NEET & Olympiads)'),
                 'ticker_3' => $g('ticker_3', 'Explore Campus Life: 78 Classrooms, 6 Laboratories & Smart Classrooms'),
@@ -106,6 +112,7 @@ class AdminHomeController extends Controller
 
         $keys = [
             'campus_name', 'campus_short_name', 'campus_whatsapp', 'campus_maps_url', 'zoho_preferred_campus',
+            'seo_city', 'seo_state', 'seo_title', 'seo_description', 'seo_keywords',
             'ticker_1', 'ticker_2', 'ticker_3',
             'hero_eyebrow', 'hero_title', 'hero_title_italic', 'hero_subtitle',
             'stat_1_value', 'stat_1_label', 'stat_2_value', 'stat_2_label',
@@ -143,6 +150,8 @@ class AdminHomeController extends Controller
                 SiteSetting::setValue($key, $val, $campusId);
             }
         }
+
+        AdminActivityLog::record('Updated Home & SEO', 'Updated Home Page, Branding & SEO settings', $campusId, $request);
 
         return back()->with('status', 'Home page & campus branding updated.');
     }

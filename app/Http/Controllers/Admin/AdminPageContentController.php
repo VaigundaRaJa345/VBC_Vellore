@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ResolvesAdminCampus;
 use App\Http\Controllers\Controller;
+use App\Models\AdminActivityLog;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,6 +52,8 @@ class AdminPageContentController extends Controller
                 SiteSetting::setValue($key, (string) $request->input($key, ''), $campusId);
             }
         }
+
+        AdminActivityLog::record('Updated Page Content', 'Updated subpage content', $campusId, $request);
 
         return back()->with('status', 'Page content updated for your campus.');
     }

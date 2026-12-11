@@ -39,11 +39,23 @@
         @php $isSelected = (int) $selectedCampusId === (int) $campus->id; @endphp
         <div class="bg-white rounded-sm border {{ $isSelected ? 'border-[#E88820] ring-2 ring-[#E88820]/25' : 'border-[#F3E8E2]' }} p-6 shadow-sm flex flex-col justify-between">
             <div>
-                <div class="flex items-start justify-between gap-2 mb-3">
-                    <h2 class="text-lg font-bold text-[#901820] leading-snug">{{ $campus->name }}</h2>
-                    @if($isSelected)
-                        <span class="shrink-0 px-2 py-0.5 rounded-full bg-[#E88820] text-white text-[10px] font-bold uppercase">Selected</span>
-                    @endif
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <div>
+                        <h2 class="text-base font-bold text-[#901820] leading-snug">{{ $campus->name }}</h2>
+                        @if($campus->city)
+                            <p class="text-[11px] text-[#404040]">{{ $campus->city }}, {{ $campus->state }}</p>
+                        @endif
+                    </div>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                        @if($campus->is_active)
+                            <span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[10px] font-bold uppercase">ON · Live</span>
+                        @else
+                            <span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 text-[10px] font-bold uppercase">OFF</span>
+                        @endif
+                        @if($isSelected)
+                            <span class="px-2 py-0.5 rounded-full bg-[#E88820] text-white text-[10px] font-bold uppercase">Selected</span>
+                        @endif
+                    </div>
                 </div>
                 @if($campus->domain)
                     <p class="text-xs text-[#404040] mb-3">{{ $campus->domain }}</p>
@@ -72,14 +84,23 @@
             </div>
 
             <div class="space-y-2">
-                <form action="{{ route('admin.super.switch') }}" method="POST">
-                    @csrf
-                    <input type="hidden" name="campus_id" value="{{ $campus->id }}">
-                    <button type="submit"
-                            class="w-full rounded-sm {{ $isSelected ? 'bg-[#901820] hover:bg-[#6E1118]' : 'bg-[#E88820] hover:bg-[#D17615]' }} text-white py-2.5 text-xs font-semibold uppercase tracking-wider cursor-pointer transition">
-                        {{ $isSelected ? 'Open Campus Workspace →' : 'Manage This Campus →' }}
-                    </button>
-                </form>
+                <div class="grid grid-cols-2 gap-2">
+                    <form action="{{ route('admin.super.switch') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="campus_id" value="{{ $campus->id }}">
+                        <button type="submit"
+                                class="w-full rounded-sm {{ $isSelected ? 'bg-[#901820] hover:bg-[#6E1118]' : 'bg-[#E88820] hover:bg-[#D17615]' }} text-white py-2 text-[11px] font-semibold uppercase tracking-wider cursor-pointer transition">
+                            Manage →
+                        </button>
+                    </form>
+                    <form action="{{ route('admin.super.campuses.toggle', $campus) }}" method="POST">
+                        @csrf
+                        <button type="submit"
+                                class="w-full rounded-sm border {{ $campus->is_active ? 'border-red-300 text-red-700 hover:bg-red-50' : 'border-green-300 text-green-800 hover:bg-green-50' }} py-2 text-[11px] font-semibold uppercase tracking-wider cursor-pointer transition">
+                            {{ $campus->is_active ? 'Turn OFF' : 'Turn ON' }}
+                        </button>
+                    </form>
+                </div>
                 <a href="{{ url('/?campus=' . $campus->slug) }}" target="_blank"
                    class="block text-center text-[11px] font-semibold text-[#901820] hover:text-[#E88820] transition">
                     Preview Campus Site ↗
@@ -155,22 +176,78 @@
         </button>
     </form>
 
-    <div class="divide-y divide-[#F3E8E2] border-t border-[#F3E8E2] text-xs">
-        @foreach($campusAdmins as $adminUser)
-            <div class="py-3 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <strong class="text-[#901820]">{{ $adminUser->name }}</strong>
-                    <span class="text-[#404040] ml-2">{{ $adminUser->email }}</span>
-                    <span class="ml-2 px-2 py-0.5 rounded-full bg-[#FFF8F1] border border-[#F3E8E2] text-[#901820] font-semibold">
-                        {{ $adminUser->campus?->name ?? 'Unassigned' }}
-                    </span>
-                </div>
-                <form action="{{ route('admin.super.admins.destroy', $adminUser) }}" method="POST" onsubmit="return confirm('Remove this campus admin?')">
-                    @csrf @method('DELETE')
-                    <button type="submit" class="text-red-700 font-semibold hover:underline cursor-pointer">Remove</button>
-                </form>
-            </div>
-        @endforeach
+    <div class="overflow-x-auto border-t border-[#F3E8E2]">
+        <table class="w-full text-left text-xs">
+            <thead class="bg-[#FFF8F1] uppercase tracking-wider text-[#901820]">
+                <tr>
+                    <th class="px-3 py-2.5">Campus</th>
+                    <th class="px-3 py-2.5">Admin Name</th>
+                    <th class="px-3 py-2.5">User ID (Email)</th>
+                    <th class="px-3 py-2.5">Password</th>
+                    <th class="px-3 py-2.5 text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-[#F3E8E2]">
+                @foreach($campusAdmins as $adminUser)
+                    <tr>
+                        <td class="px-3 py-2.5 font-semibold text-[#901820]">{{ $adminUser->campus?->name ?? 'Unassigned' }}</td>
+                        <td class="px-3 py-2.5">{{ $adminUser->name }}</td>
+                        <td class="px-3 py-2.5 font-mono">{{ $adminUser->email }}</td>
+                        <td class="px-3 py-2.5 font-mono">
+                            @if($adminUser->admin_password_encrypted)
+                                <span data-pw-mask>{{ str_repeat('•', 10) }}</span>
+                                <span data-pw-plain class="hidden">{{ $adminUser->admin_password_encrypted }}</span>
+                                <button type="button" onclick="const td=this.parentElement; td.querySelector('[data-pw-mask]').classList.toggle('hidden'); td.querySelector('[data-pw-plain]').classList.toggle('hidden'); this.textContent = this.textContent === 'Show' ? 'Hide' : 'Show';"
+                                        class="ml-2 text-[10px] font-sans font-bold uppercase text-[#E88820] hover:underline cursor-pointer">Show</button>
+                            @else
+                                <span class="text-[#404040]/60">—</span>
+                            @endif
+                        </td>
+                        <td class="px-3 py-2.5 text-right">
+                            <form action="{{ route('admin.super.admins.destroy', $adminUser) }}" method="POST" onsubmit="return confirm('Remove this campus admin?')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="text-red-700 font-semibold hover:underline cursor-pointer">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{{-- Activity Logs Across All Campuses --}}
+<div class="bg-white rounded-sm border border-[#F3E8E2] overflow-hidden shadow-sm mt-8">
+    <div class="bg-[#901820] text-white px-5 py-3 text-sm font-semibold">Recent Campus Admin Activity Logs</div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+            <thead class="bg-[#FFF8F1] uppercase tracking-wider text-[#901820]">
+                <tr>
+                    <th class="px-4 py-2.5">User</th>
+                    <th class="px-4 py-2.5">Campus</th>
+                    <th class="px-4 py-2.5">Action</th>
+                    <th class="px-4 py-2.5">Details</th>
+                    <th class="px-4 py-2.5">IP</th>
+                    <th class="px-4 py-2.5">When</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-[#F3E8E2]">
+                @forelse($activityLogs as $log)
+                    <tr>
+                        <td class="px-4 py-2.5 font-semibold">{{ $log->user?->email ?? 'System' }}</td>
+                        <td class="px-4 py-2.5 text-[#901820]">{{ $log->campus?->name ?? 'Network' }}</td>
+                        <td class="px-4 py-2.5 font-medium">{{ $log->action }}</td>
+                        <td class="px-4 py-2.5 text-[#404040]">{{ $log->details }}</td>
+                        <td class="px-4 py-2.5 font-mono text-[#404040]">{{ $log->ip_address }}</td>
+                        <td class="px-4 py-2.5 text-[#404040]">{{ $log->created_at->diffForHumans() }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="px-4 py-4 text-center text-[#404040]">No activity logs recorded yet.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 </div>
 
@@ -193,6 +270,17 @@
                 <div>
                     <label class="block text-xs font-semibold uppercase mb-1">Custom Domain *</label>
                     <input type="text" name="domain" required placeholder="vbcmadurai.com" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1">City / Locality (for SEO) *</label>
+                    <input type="text" name="city" required placeholder="e.g. Madurai" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1">State *</label>
+                    <input type="text" name="state" required value="Tamil Nadu" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
                 </div>
             </div>
 

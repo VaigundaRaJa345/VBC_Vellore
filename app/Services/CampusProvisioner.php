@@ -14,8 +14,10 @@ class CampusProvisioner
     public static function provision(Campus $campus, array $details = []): void
     {
         $campusName = $campus->name;
+        $city = $campus->city ?: ucfirst($campus->slug);
+        $state = $campus->state ?: 'Tamil Nadu';
         $shortName = $details['short_name'] ?? ('VBC ' . ucfirst($campus->slug));
-        $address = $details['address'] ?? ($shortName . ' Campus, Tamil Nadu');
+        $address = $details['address'] ?? ($city . ', ' . $state);
         $phone = $details['phone'] ?? '+91 96771 47777';
         $email = $details['email'] ?? ($campus->slug . '@velammalbodhicampus.com');
         $whatsapp = preg_replace('/\D+/', '', $phone) ?: config('campus.whatsapp');
@@ -27,6 +29,11 @@ class CampusProvisioner
             'campus_whatsapp' => $whatsapp,
             'campus_maps_url' => 'https://www.google.com/maps/search/?api=1&query=' . urlencode($campusName),
             'zoho_preferred_campus' => $campus->preferred_campus_value ?: $campusName,
+            'seo_city' => $city,
+            'seo_state' => $state,
+            'seo_title' => $campusName . ' | Best CBSE School in ' . $city . ', ' . $state,
+            'seo_description' => $campusName . ' in ' . $city . ', ' . $state . ' — CBSE Affiliated school with integrated IIT-JEE, NEET & Olympiad foundation. Admissions open.',
+            'seo_keywords' => $campusName . ', CBSE school in ' . $city . ', best school in ' . $city . ', Velammal Bodhi Campus ' . $city . ', IIT JEE NEET school ' . $city,
             'ticker_1' => 'Admissions Open 2027–28 — Book a Campus Visit at ' . $shortName,
             'ticker_2' => 'Celebrating Board & Competitive Exam Achievers (IIT-JEE, NEET & Olympiads)',
             'ticker_3' => 'Explore Campus Life, Laboratories & Smart Classrooms at ' . $shortName,

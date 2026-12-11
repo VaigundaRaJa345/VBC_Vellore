@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ResolvesAdminCampus;
 use App\Http\Controllers\Controller;
+use App\Models\AdminActivityLog;
 use App\Models\GalleryItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,6 +46,8 @@ class AdminGalleryController extends Controller
             'description' => $validated['description'] ?? null,
             'image_path' => 'uploads/gallery/' . $filename,
         ]);
+
+        AdminActivityLog::record('Uploaded Gallery Photo', $validated['title'] . ' (' . $validated['category'] . ')', $this->activeCampusId(), $request);
 
         return back()->with('status', 'Gallery photo uploaded.');
     }

@@ -42,8 +42,8 @@ class PageController extends Controller
             'activePopup' => $activePopup,
             'banners' => $banners,
             'campusId' => $campusId,
-            'metaTitle' => SiteSetting::getValue('campus_name', config('campus.name'), $campusId) . ' | Where Wisdom Meets Ambition',
-            'metaDescription' => 'Velammal Bodhi Campus – Vellore: CBSE Affiliated residential & co-educational school with integrated IIT-JEE, NEET & Olympiad foundation from Grade VI+. Admissions open for 2027–28.',
+            'metaTitle' => SiteSetting::getValue('seo_title', SiteSetting::getValue('campus_name', config('campus.name'), $campusId) . ' | Where Wisdom Meets Ambition', $campusId),
+            'metaDescription' => SiteSetting::getValue('seo_description', 'CBSE Affiliated residential & co-educational school with integrated IIT-JEE, NEET & Olympiad foundation. Admissions open for 2027–28.', $campusId),
         ]);
     }
 

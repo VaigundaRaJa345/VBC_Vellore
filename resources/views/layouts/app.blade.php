@@ -3,8 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $metaTitle ?? config('campus.name') . ' | ' . config('campus.tagline') }}</title>
-    <meta name="description" content="{{ $metaDescription ?? config('campus.affiliation') }}">
+    <title>{{ $metaTitle ?? \App\Models\SiteSetting::getValue('seo_title', config('campus.name') . ' | ' . config('campus.tagline')) }}</title>
+    <meta name="description" content="{{ $metaDescription ?? \App\Models\SiteSetting::getValue('seo_description', config('campus.affiliation')) }}">
+    <meta name="keywords" content="{{ \App\Models\SiteSetting::getValue('seo_keywords', config('campus.name')) }}">
     <link rel="canonical" href="{{ url()->current() }}">
 
     <meta property="og:type" content="website">

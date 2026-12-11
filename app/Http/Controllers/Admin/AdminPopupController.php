@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ResolvesAdminCampus;
 use App\Http\Controllers\Controller;
+use App\Models\AdminActivityLog;
 use App\Models\EventPopup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,6 +52,8 @@ class AdminPopupController extends Controller
             'link_url' => $validated['link_url'] ?? null,
             'is_active' => $activate,
         ]);
+
+        AdminActivityLog::record('Uploaded Event Pop-up', $validated['title'], $campusId, $request);
 
         return back()->with('status', 'Event pop-up saved.' . ($activate ? ' Activated as the single live pop-up.' : ''));
     }

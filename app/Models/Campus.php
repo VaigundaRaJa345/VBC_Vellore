@@ -9,6 +9,8 @@ class Campus extends Model
     protected $fillable = [
         'name',
         'slug',
+        'city',
+        'state',
         'domain',
         'preferred_campus_value',
         'is_active',

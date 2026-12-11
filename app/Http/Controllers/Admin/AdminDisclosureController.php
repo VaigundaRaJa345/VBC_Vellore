@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ResolvesAdminCampus;
 use App\Http\Controllers\Controller;
+use App\Models\AdminActivityLog;
 use App\Models\DisclosureItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,8 @@ class AdminDisclosureController extends Controller
         }
 
         $disclosureItem->save();
+
+        AdminActivityLog::record('Updated Disclosure', 'Section ' . $disclosureItem->section . ' #' . $disclosureItem->sr_no, $disclosureItem->campus_id, $request);
 
         return back()->with('status', 'Disclosure item updated.');
     }

@@ -2,21 +2,22 @@
 
 @push('head')
 @php
+    $cid = $campusId ?? \App\Services\CampusContext::currentId();
+    $gsHead = fn (string $k, ?string $d = '') => \App\Models\SiteSetting::getValue($k, $d, $cid);
     $schoolSchema = [
         '@context' => 'https://schema.org',
         '@type' => 'School',
-        'name' => config('campus.name'),
-        'url' => config('campus.domain'),
-        'logo' => asset('images/vbc-logo.png'),
-        'description' => config('campus.affiliation'),
-        'email' => config('campus.email'),
-        'telephone' => config('campus.phones')[0] ?? '',
+        'name' => $gsHead('campus_name', config('campus.name')),
+        'url' => url('/'),
+        'logo' => asset($gsHead('campus_logo', 'images/vbc-logo.png')),
+        'description' => $gsHead('seo_description', config('campus.affiliation')),
+        'email' => $gsHead('footer_email', config('campus.email')),
+        'telephone' => $gsHead('footer_phones', config('campus.phones')[0] ?? ''),
         'address' => [
             '@type' => 'PostalAddress',
-            'streetAddress' => 'Ezhil Nagar, Periya Allapuram, Thorapadi Post',
-            'addressLocality' => 'Vellore',
-            'addressRegion' => 'Tamil Nadu',
-            'postalCode' => '632002',
+            'streetAddress' => $gsHead('footer_address', config('campus.address')),
+            'addressLocality' => $gsHead('seo_city', 'Vellore'),
+            'addressRegion' => $gsHead('seo_state', 'Tamil Nadu'),
             'addressCountry' => 'IN',
         ],
     ];

@@ -37,6 +37,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/super', [SuperAdminController::class, 'index'])->name('super.index');
         Route::post('/super/switch-campus', [SuperAdminController::class, 'switchCampus'])->name('super.switch');
         Route::post('/super/campuses', [SuperAdminController::class, 'storeCampus'])->name('super.campuses.store');
+        Route::post('/super/campuses/{campus}/toggle', [SuperAdminController::class, 'toggleCampus'])->name('super.campuses.toggle');
         Route::post('/super/admins', [SuperAdminController::class, 'storeCampusAdmin'])->name('super.admins.store');
         Route::delete('/super/admins/{user}', [SuperAdminController::class, 'destroyCampusAdmin'])->name('super.admins.destroy');
 

@@ -41,10 +41,10 @@ class AdminCmsTest extends TestCase
         $this->get('/admin/super')
             ->assertStatus(200)
             ->assertSee('Super Admin Dashboard')
-            ->assertSee('Velammal Bodhi Campus – Vellore')
-            ->assertSee('Velammal Bodhi Campus – Ponneri');
+            ->assertSee('Velammal Bodhi Campus - Vellore')
+            ->assertSee('Velammal Vision Campus - Ponneri');
 
-        $ponneri = Campus::where('slug', 'ponneri')->firstOrFail();
+        $ponneri = Campus::where('slug', 'ponneri-vision')->firstOrFail();
 
         $this->post('/admin/super/switch-campus', [
             'campus_id' => $ponneri->id,
@@ -52,7 +52,7 @@ class AdminCmsTest extends TestCase
 
         $this->get('/admin')
             ->assertStatus(200)
-            ->assertSee('Velammal Bodhi Campus – Ponneri');
+            ->assertSee('Velammal Vision Campus - Ponneri');
 
         $this->post('/admin/super/campuses', [
             'name' => 'Velammal Bodhi Campus – Madurai',
@@ -217,10 +217,12 @@ class AdminCmsTest extends TestCase
             'password' => 'SuperAdmin@2026',
         ]);
 
-        // Launch a brand new campus site with its own domain & admin login
+        // Launch a brand new campus site with its own domain & admin login (OFF by default)
         $this->post('/admin/super/campuses', [
             'name' => 'Velammal Bodhi Campus – Madurai',
             'slug' => 'madurai',
+            'city' => 'Madurai',
+            'state' => 'Tamil Nadu',
             'domain' => 'vbcmadurai.com',
             'preferred_campus_value' => 'VBC - Madurai',
             'address' => 'Madurai Ring Road, Madurai – 625 001',
@@ -231,10 +233,33 @@ class AdminCmsTest extends TestCase
             'admin_password' => 'Madurai@2026',
         ])->assertRedirect('/admin');
 
-        // Verify Madurai's domain serves Madurai's cloned site & disclosures
+        $madurai = Campus::where('slug', 'madurai')->firstOrFail();
+        $this->assertFalse($madurai->is_active);
+
+        // Log out so public visitor check enforces OFF state (503)
+        $this->post('/admin/logout');
+        $this->get('https://vbcmadurai.com/')->assertStatus(503);
+
+        // Super Admin logs back in, checks credentials + activity logs, and turns Madurai ON
+        $this->post('/admin/login', [
+            'email' => 'superadmin@velammal.com',
+            'password' => 'SuperAdmin@2026',
+        ]);
+
+        $this->get('/admin/super')
+            ->assertStatus(200)
+            ->assertSee('admin@vbcmadurai.com')
+            ->assertSee('Madurai@2026')
+            ->assertSee('Created Campus');
+
+        $this->post('/admin/super/campuses/' . $madurai->id . '/toggle')->assertRedirect();
+        $this->post('/admin/logout');
+
+        // Verify Madurai's domain now serves Madurai's cloned site, location SEO & disclosures
         $this->get('https://vbcmadurai.com/')
             ->assertStatus(200)
             ->assertSee('Velammal Bodhi Campus – Madurai')
+            ->assertSee('Best CBSE School in Madurai, Tamil Nadu')
             ->assertSee('Madurai Ring Road, Madurai – 625 001');
 
         $this->get('https://vbcmadurai.com/disclosures')
@@ -245,6 +270,6 @@ class AdminCmsTest extends TestCase
         // Verify Vellore's domain still serves Vellore's site
         $this->get('https://vbcvellore.com/')
             ->assertStatus(200)
-            ->assertSee('Velammal Bodhi Campus – Vellore');
+            ->assertSee('Best CBSE School in Vellore, Tamil Nadu');
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Achievement;
+use App\Models\AdminActivityLog;
 use App\Models\Campus;
 use App\Models\DisclosureItem;
 use App\Models\EnquiryLog;
@@ -59,6 +60,7 @@ class SuperAdminController extends Controller
         return view('admin.super-dashboard', [
             'campuses' => $campuses,
             'campusAdmins' => User::with('campus')->where('role', 'admin')->orderBy('name')->get(),
+            'activityLogs' => AdminActivityLog::with(['user', 'campus'])->orderByDesc('id')->limit(30)->get(),
             'selectedCampusId' => session('admin_campus_id', Campus::where('slug', 'vellore')->value('id')),
             'networkVisits' => $networkVisits,
             'networkLiveUsers' => $networkLiveUsers,
@@ -90,6 +92,8 @@ class SuperAdminController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:100', 'unique:campuses,slug'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'state' => ['nullable', 'string', 'max:120'],
             'domain' => ['nullable', 'string', 'max:255'],
             'preferred_campus_value' => ['nullable', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
@@ -110,9 +114,11 @@ class SuperAdminController extends Controller
             $campus = Campus::create([
                 'name' => $validated['name'],
                 'slug' => $slug,
+                'city' => $validated['city'] ?? null,
+                'state' => $validated['state'] ?? 'Tamil Nadu',
                 'domain' => $domain,
                 'preferred_campus_value' => $validated['preferred_campus_value'] ?: $validated['name'],
-                'is_active' => true,
+                'is_active' => false, // OFF by default until Super Admin turns it ON
             ]);
 
             CampusProvisioner::provision($campus, [
@@ -126,6 +132,7 @@ class SuperAdminController extends Controller
                     'name' => $validated['admin_name'] ?: ($validated['name'] . ' Admin'),
                     'email' => $validated['admin_email'],
                     'password' => Hash::make($validated['admin_password']),
+                    'admin_password_encrypted' => $validated['admin_password'],
                     'role' => 'admin',
                     'campus_id' => $campus->id,
                 ]);
@@ -134,10 +141,23 @@ class SuperAdminController extends Controller
             return $campus;
         });
 
+        AdminActivityLog::record('Created Campus', 'Created & cloned ' . $campus->name . ' (OFF by default)', $campus->id, $request);
         session(['admin_campus_id' => $campus->id]);
 
         return redirect()->route('admin.dashboard')
-            ->with('status', 'Full campus website "' . $campus->name . '" created, cloned, and selected!');
+            ->with('status', 'Full campus website "' . $campus->name . '" created (currently OFF — turn ON in Super Admin when ready).');
+    }
+
+    public function toggleCampus(Request $request, Campus $campus): RedirectResponse
+    {
+        $this->ensureSuperAdmin();
+
+        $campus->update(['is_active' => ! $campus->is_active]);
+        $state = $campus->is_active ? 'ON (Live)' : 'OFF (Offline)';
+
+        AdminActivityLog::record('Toggled Site Status', $campus->name . ' set to ' . $state, $campus->id, $request);
+
+        return back()->with('status', $campus->name . ' website is now ' . $state . '.');
     }
 
     public function storeCampusAdmin(Request $request): RedirectResponse
@@ -155,9 +175,12 @@ class SuperAdminController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'admin_password_encrypted' => $validated['password'],
             'role' => 'admin',
             'campus_id' => $validated['campus_id'],
         ]);
+
+        AdminActivityLog::record('Created Campus Admin', 'Created login ' . $validated['email'], (int) $validated['campus_id'], $request);
 
         return back()->with('status', 'Campus Admin account created for ' . $validated['email'] . '.');
     }

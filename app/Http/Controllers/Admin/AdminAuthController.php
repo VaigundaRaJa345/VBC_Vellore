@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminActivityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,6 +31,7 @@ class AdminAuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            AdminActivityLog::record('Admin Login', Auth::user()->email . ' signed in', Auth::user()->campus_id, $request);
 
             if (Auth::user()->isSuperAdmin()) {
                 return redirect()->intended(route('admin.super.index'));
@@ -50,6 +52,7 @@ class AdminAuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        AdminActivityLog::record('Admin Logout', Auth::user()?->email . ' signed out', Auth::user()?->campus_id, $request);
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

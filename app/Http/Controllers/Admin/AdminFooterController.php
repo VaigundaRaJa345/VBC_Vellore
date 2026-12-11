@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ResolvesAdminCampus;
 use App\Http\Controllers\Controller;
+use App\Models\AdminActivityLog;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,6 +45,8 @@ class AdminFooterController extends Controller
         foreach ($validated as $key => $value) {
             SiteSetting::setValue($key, $value, $campusId);
         }
+
+        AdminActivityLog::record('Updated Footer', 'Updated footer contact & mission', $campusId, $request);
 
         return back()->with('status', 'Footer content updated.');
     }
