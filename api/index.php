@@ -16,8 +16,12 @@ foreach ($tmpDirs as $dir) {
 }
 
 $dbPath = '/tmp/database.sqlite';
-if (! file_exists($dbPath)) {
-    touch($dbPath);
+$seedSource = __DIR__ . '/../database/vercel-seed.sqlite';
+if (! file_exists($dbPath) && file_exists($seedSource)) {
+    $tmpCopy = $dbPath . '.' . uniqid('', true);
+    if (@copy($seedSource, $tmpCopy)) {
+        @rename($tmpCopy, $dbPath);
+    }
 }
 
 putenv('DB_CONNECTION=sqlite');
@@ -37,12 +41,5 @@ require __DIR__ . '/../vendor/autoload.php';
 /** @var \Illuminate\Foundation\Application $app */
 $app = require __DIR__ . '/../bootstrap/app.php';
 $app->useStoragePath('/tmp/storage');
-
-$flagPath = '/tmp/vbc_seeded_v1.flag';
-if (! file_exists($flagPath)) {
-    $kernel = $app->make(\Illuminate\Contracts\Console\Kernel::class);
-    $kernel->call('migrate', ['--force' => true, '--seed' => true]);
-    @file_put_contents($flagPath, '1');
-}
 
 $app->handleRequest(\Illuminate\Http\Request::capture());
