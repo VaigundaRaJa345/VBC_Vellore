@@ -9,6 +9,7 @@ use App\Models\DisclosureItem;
 use App\Models\EventPopup;
 use App\Models\GalleryItem;
 use App\Models\SiteSetting;
+use App\Services\CampusContext;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -17,7 +18,7 @@ class PageController extends Controller
 {
     private function currentCampusId(): ?int
     {
-        return Campus::where('slug', 'vellore')->value('id');
+        return CampusContext::currentId();
     }
 
     public function home(): View

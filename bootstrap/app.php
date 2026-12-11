@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->redirectGuestsTo('/admin/login');
         $middleware->web(append: [
+            \App\Http\Middleware\ResolveCampusByDomain::class,
             \App\Http\Middleware\TrackSiteVisit::class,
         ]);
     })

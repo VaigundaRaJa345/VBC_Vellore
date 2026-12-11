@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Campus;
 use App\Models\SiteVisit;
+use App\Services\CampusContext;
 use App\Services\GeoLocationService;
 use Closure;
 use Illuminate\Http\Request;
@@ -22,7 +22,7 @@ class TrackSiteVisit
             && $response->getStatusCode() < 400
         ) {
             try {
-                $campusId = Campus::where('slug', 'vellore')->value('id');
+                $campusId = CampusContext::currentId();
                 $geo = GeoLocationService::resolve($request);
                 $sessionId = $request->hasSession() ? $request->session()->getId() : md5(($request->ip() ?? '0') . ($request->userAgent() ?? ''));
 

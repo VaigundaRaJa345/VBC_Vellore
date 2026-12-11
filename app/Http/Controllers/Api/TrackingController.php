@@ -22,7 +22,14 @@ class TrackingController extends Controller
             'campus_slug' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $campusId = Campus::where('slug', $data['campus_slug'] ?? 'vellore')->value('id');
+        $campusSlug = $data['campus_slug'] ?? null;
+        $campusId = $campusSlug ? Campus::where('slug', $campusSlug)->value('id') : null;
+        if (! $campusId) {
+            $host = strtolower(preg_replace('/^www\./', '', $request->getHost()));
+            $campusId = Campus::where('is_active', true)->whereNotNull('domain')->get()
+                ->first(fn (Campus $c) => strtolower(preg_replace('/^www\./', '', (string) (parse_url($c->domain, PHP_URL_HOST) ?: $c->domain))) === $host)?->id
+                ?? Campus::where('slug', 'vellore')->value('id');
+        }
         $geo = GeoLocationService::resolve($request);
 
         EnquiryLog::create([

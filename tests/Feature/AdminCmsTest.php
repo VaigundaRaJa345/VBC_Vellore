@@ -207,4 +207,44 @@ class AdminCmsTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Vellore Legacy of Excellence');
     }
+
+    public function test_super_admin_can_launch_new_campus_website_with_separate_domain_routing(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->post('/admin/login', [
+            'email' => 'superadmin@velammal.com',
+            'password' => 'SuperAdmin@2026',
+        ]);
+
+        // Launch a brand new campus site with its own domain & admin login
+        $this->post('/admin/super/campuses', [
+            'name' => 'Velammal Bodhi Campus – Madurai',
+            'slug' => 'madurai',
+            'domain' => 'vbcmadurai.com',
+            'preferred_campus_value' => 'VBC - Madurai',
+            'address' => 'Madurai Ring Road, Madurai – 625 001',
+            'phone' => '+91 98765 43210',
+            'email' => 'madurai@velammalbodhicampus.com',
+            'admin_name' => 'Madurai Web Admin',
+            'admin_email' => 'admin@vbcmadurai.com',
+            'admin_password' => 'Madurai@2026',
+        ])->assertRedirect('/admin');
+
+        // Verify Madurai's domain serves Madurai's cloned site & disclosures
+        $this->get('https://vbcmadurai.com/')
+            ->assertStatus(200)
+            ->assertSee('Velammal Bodhi Campus – Madurai')
+            ->assertSee('Madurai Ring Road, Madurai – 625 001');
+
+        $this->get('https://vbcmadurai.com/disclosures')
+            ->assertStatus(200)
+            ->assertSee('VELAMMAL BODHI CAMPUS – MADURAI')
+            ->assertSee('madurai@velammalbodhicampus.com');
+
+        // Verify Vellore's domain still serves Vellore's site
+        $this->get('https://vbcvellore.com/')
+            ->assertStatus(200)
+            ->assertSee('Velammal Bodhi Campus – Vellore');
+    }
 }

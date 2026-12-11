@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CampusContext;
 use Illuminate\Database\Eloquent\Model;
 
 class SiteSetting extends Model
@@ -11,9 +12,8 @@ class SiteSetting extends Model
     public static function getValue(string $key, ?string $default = null, ?int $campusId = null): ?string
     {
         try {
-            $campusId = $campusId ?? Campus::where('slug', 'vellore')->value('id');
-            $setting = static::where('campus_id', $campusId)->where('key', $key)->first()
-                ?? static::where('key', $key)->first();
+            $campusId = $campusId ?? CampusContext::currentId();
+            $setting = static::where('campus_id', $campusId)->where('key', $key)->first();
 
             return $setting ? $setting->value : $default;
         } catch (\Throwable $e) {
@@ -23,7 +23,7 @@ class SiteSetting extends Model
 
     public static function setValue(string $key, ?string $value, ?int $campusId = null): void
     {
-        $campusId = $campusId ?? Campus::where('slug', 'vellore')->value('id');
+        $campusId = $campusId ?? CampusContext::currentId();
         static::updateOrCreate(['campus_id' => $campusId, 'key' => $key], ['value' => $value]);
     }
 }

@@ -5,8 +5,13 @@
     <div>
         <p class="text-[11px] font-bold uppercase tracking-[0.25em] text-[#E88820] mb-1">Central Multi-Campus Control</p>
         <h1 class="text-3xl font-bold text-[#901820]">Super Admin Dashboard</h1>
-        <p class="text-sm text-[#404040] mt-1">Select any Velammal Bodhi Campus below to manage its Achievements, Mandatory Disclosures, Gallery, Footer, and Pop-ups.</p>
+        <p class="text-sm text-[#404040] mt-1">Manage every Velammal Bodhi Campus site from one panel, or click <strong>+</strong> to launch a new campus website.</p>
     </div>
+    <button type="button" onclick="document.getElementById('add-campus-modal').classList.remove('hidden')"
+            class="shrink-0 inline-flex items-center gap-2 rounded-sm bg-[#901820] hover:bg-[#6E1118] text-white px-5 py-3 text-xs font-bold uppercase tracking-wider shadow-md cursor-pointer transition">
+        <span class="text-base leading-none">+</span>
+        <span>Add New Campus</span>
+    </button>
 </div>
 
 {{-- Network-Wide Analytics --}}
@@ -66,14 +71,20 @@
                 </div>
             </div>
 
-            <form action="{{ route('admin.super.switch') }}" method="POST">
-                @csrf
-                <input type="hidden" name="campus_id" value="{{ $campus->id }}">
-                <button type="submit"
-                        class="w-full rounded-sm {{ $isSelected ? 'bg-[#901820] hover:bg-[#6E1118]' : 'bg-[#E88820] hover:bg-[#D17615]' }} text-white py-2.5 text-xs font-semibold uppercase tracking-wider cursor-pointer transition">
-                    {{ $isSelected ? 'Open Campus Workspace →' : 'Manage This Campus →' }}
-                </button>
-            </form>
+            <div class="space-y-2">
+                <form action="{{ route('admin.super.switch') }}" method="POST">
+                    @csrf
+                    <input type="hidden" name="campus_id" value="{{ $campus->id }}">
+                    <button type="submit"
+                            class="w-full rounded-sm {{ $isSelected ? 'bg-[#901820] hover:bg-[#6E1118]' : 'bg-[#E88820] hover:bg-[#D17615]' }} text-white py-2.5 text-xs font-semibold uppercase tracking-wider cursor-pointer transition">
+                        {{ $isSelected ? 'Open Campus Workspace →' : 'Manage This Campus →' }}
+                    </button>
+                </form>
+                <a href="{{ url('/?campus=' . $campus->slug) }}" target="_blank"
+                   class="block text-center text-[11px] font-semibold text-[#901820] hover:text-[#E88820] transition">
+                    Preview Campus Site ↗
+                </a>
+            </div>
         </div>
     @endforeach
 </div>
@@ -160,6 +171,71 @@
                 </form>
             </div>
         @endforeach
+    </div>
+</div>
+
+{{-- + Add New Campus Wizard Modal --}}
+<div id="add-campus-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-2xl bg-white rounded-sm shadow-2xl border border-[#F3E8E2] p-6 md:p-8 my-auto">
+        <button type="button" onclick="document.getElementById('add-campus-modal').classList.add('hidden')"
+                class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#901820] text-white font-bold flex items-center justify-center cursor-pointer">&times;</button>
+
+        <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-[#E88820] mb-1">Auto-Clone Full Site</p>
+        <h2 class="text-2xl font-bold text-[#901820] mb-4">Launch New Campus Website</h2>
+
+        <form action="{{ route('admin.super.campuses.store') }}" method="POST" class="space-y-4">
+            @csrf
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1">Campus Name *</label>
+                    <input type="text" name="name" required placeholder="Velammal Bodhi Campus – Madurai" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1">Custom Domain *</label>
+                    <input type="text" name="domain" required placeholder="vbcmadurai.com" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1">Slug (optional)</label>
+                    <input type="text" name="slug" placeholder="madurai" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1">Zoho Preferred Campus</label>
+                    <input type="text" name="preferred_campus_value" placeholder="VBC - Madurai" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase mb-1">Campus Address</label>
+                <input type="text" name="address" placeholder="Full campus address with pin code" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1">Phone</label>
+                    <input type="text" name="phone" placeholder="+91 98765 43210" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1">Campus Email</label>
+                    <input type="email" name="email" placeholder="madurai@velammalbodhicampus.com" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-sm">
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-[#F3E8E2]">
+                <p class="text-xs font-bold uppercase tracking-wider text-[#901820] mb-2">Campus Website Admin Login (Optional)</p>
+                <div class="grid sm:grid-cols-3 gap-3">
+                    <input type="text" name="admin_name" placeholder="Admin Name" class="rounded-sm border border-[#F3E8E2] px-3 py-2 text-xs">
+                    <input type="email" name="admin_email" placeholder="admin@vbcmadurai.com" class="rounded-sm border border-[#F3E8E2] px-3 py-2 text-xs">
+                    <input type="password" name="admin_password" minlength="6" placeholder="Password (min 6)" class="rounded-sm border border-[#F3E8E2] px-3 py-2 text-xs">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full rounded-sm bg-[#E88820] hover:bg-[#D17615] text-white py-3 text-xs font-bold uppercase tracking-widest cursor-pointer">
+                Create &amp; Clone Full Campus Website →
+            </button>
+        </form>
     </div>
 </div>
 @endsection

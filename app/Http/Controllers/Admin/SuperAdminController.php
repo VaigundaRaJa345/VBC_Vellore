@@ -11,6 +11,7 @@ use App\Models\EventPopup;
 use App\Models\GalleryItem;
 use App\Models\SiteVisit;
 use App\Models\User;
+use App\Services\CampusProvisioner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -89,23 +90,54 @@ class SuperAdminController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:100', 'unique:campuses,slug'],
-            'domain' => ['nullable', 'url', 'max:255'],
+            'domain' => ['nullable', 'string', 'max:255'],
             'preferred_campus_value' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'phone' => ['nullable', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'admin_name' => ['nullable', 'string', 'max:255'],
+            'admin_email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
+            'admin_password' => ['nullable', 'string', 'min:6'],
         ]);
 
         $slug = $validated['slug'] ?: Str::slug($validated['name']);
+        $domain = $validated['domain'] ?? null;
+        if ($domain && ! Str::startsWith($domain, ['http://', 'https://'])) {
+            $domain = 'https://' . $domain;
+        }
 
-        $campus = Campus::create([
-            'name' => $validated['name'],
-            'slug' => $slug,
-            'domain' => $validated['domain'] ?? null,
-            'preferred_campus_value' => $validated['preferred_campus_value'] ?? $validated['name'],
-            'is_active' => true,
-        ]);
+        $campus = DB::transaction(function () use ($validated, $slug, $domain) {
+            $campus = Campus::create([
+                'name' => $validated['name'],
+                'slug' => $slug,
+                'domain' => $domain,
+                'preferred_campus_value' => $validated['preferred_campus_value'] ?: $validated['name'],
+                'is_active' => true,
+            ]);
+
+            CampusProvisioner::provision($campus, [
+                'address' => $validated['address'] ?? null,
+                'phone' => $validated['phone'] ?? null,
+                'email' => $validated['email'] ?? null,
+            ]);
+
+            if (! empty($validated['admin_email']) && ! empty($validated['admin_password'])) {
+                User::create([
+                    'name' => $validated['admin_name'] ?: ($validated['name'] . ' Admin'),
+                    'email' => $validated['admin_email'],
+                    'password' => Hash::make($validated['admin_password']),
+                    'role' => 'admin',
+                    'campus_id' => $campus->id,
+                ]);
+            }
+
+            return $campus;
+        });
 
         session(['admin_campus_id' => $campus->id]);
 
-        return back()->with('status', 'Campus "' . $campus->name . '" created and selected.');
+        return redirect()->route('admin.dashboard')
+            ->with('status', 'Full campus website "' . $campus->name . '" created, cloned, and selected!');
     }
 
     public function storeCampusAdmin(Request $request): RedirectResponse
