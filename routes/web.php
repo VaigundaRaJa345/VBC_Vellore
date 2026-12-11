@@ -30,6 +30,8 @@ Route::get('/enquire', [PageController::class, 'enquire'])->name('enquire');
 Route::get('/disclosure', [PageController::class, 'disclosure'])->name('disclosure');
 Route::get('/disclosures', [PageController::class, 'disclosure'])->name('disclosures');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+Route::get('/privacy-policy', [PageController::class, 'privacyPolicy'])->name('privacy-policy');
+Route::get('/terms-and-conditions', [PageController::class, 'terms'])->name('terms-and-conditions');
 Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
 Route::post('/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
 

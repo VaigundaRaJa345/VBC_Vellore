@@ -22,6 +22,8 @@ class VbcVelloreTest extends TestCase
             '/enquire',
             '/disclosure',
             '/contact',
+            '/privacy-policy',
+            '/terms-and-conditions',
         ];
 
         foreach ($routes as $route) {

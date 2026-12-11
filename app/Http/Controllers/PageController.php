@@ -177,6 +177,8 @@ class PageController extends Controller
             url('/enquire'),
             url('/disclosure'),
             url('/contact'),
+            url('/privacy-policy'),
+            url('/terms-and-conditions'),
         ];
 
         $achievements = Achievement::published()->pluck('slug');
@@ -219,6 +221,28 @@ class PageController extends Controller
             'post' => $post,
             'metaTitle' => $post->title . ' | ' . SiteSetting::getValue('campus_name', config('campus.name'), $campusId),
             'metaDescription' => $post->summary,
+        ]);
+    }
+
+    public function privacyPolicy(): View
+    {
+        $campusId = $this->currentCampusId();
+        $campusName = SiteSetting::getValue('campus_name', config('campus.name'), $campusId);
+
+        return view('pages.privacy-policy', [
+            'metaTitle' => 'Privacy Policy | ' . $campusName,
+            'metaDescription' => 'Privacy Policy and data protection practices for ' . $campusName . '.',
+        ]);
+    }
+
+    public function terms(): View
+    {
+        $campusId = $this->currentCampusId();
+        $campusName = SiteSetting::getValue('campus_name', config('campus.name'), $campusId);
+
+        return view('pages.terms-and-conditions', [
+            'metaTitle' => 'Terms & Conditions | ' . $campusName,
+            'metaDescription' => 'Terms and Conditions for using the ' . $campusName . ' website and admissions portal.',
         ]);
     }
 }

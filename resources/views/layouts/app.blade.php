@@ -227,7 +227,13 @@
             </div>
 
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
-                <p>&copy; {{ date('Y') }} {{ config('campus.name') }}. All Rights Reserved.</p>
+                <div class="flex flex-wrap items-center gap-4">
+                    <p>&copy; {{ date('Y') }} {{ \App\Models\SiteSetting::getValue('campus_name', config('campus.name')) }}. All Rights Reserved.</p>
+                    <span class="text-white/30">|</span>
+                    <a href="{{ route('privacy-policy') }}" class="hover:text-[#E88820] transition">Privacy Policy</a>
+                    <span class="text-white/30">|</span>
+                    <a href="{{ route('terms-and-conditions') }}" class="hover:text-[#E88820] transition">Terms &amp; Conditions</a>
+                </div>
                 <div class="flex items-center gap-5">
                     @if($footerFb)<a href="{{ $footerFb }}" target="_blank" rel="noopener" class="hover:text-[#E88820]">Facebook</a>@endif
                     @if($footerIg)<a href="{{ $footerIg }}" target="_blank" rel="noopener" class="hover:text-[#E88820]">Instagram</a>@endif
