@@ -42,8 +42,16 @@
             <nav class="p-4 space-y-1 text-sm">
                 @if(auth()->user()->isSuperAdmin())
                     <a href="{{ route('admin.super.index') }}"
-                       class="block px-4 py-2.5 rounded-sm font-semibold transition {{ request()->routeIs('admin.super.*') ? 'bg-[#E88820] text-white' : 'text-[#E88820] hover:bg-white/10' }}">
+                       class="block px-4 py-2.5 rounded-sm font-semibold transition {{ request()->routeIs('admin.super.index') ? 'bg-[#E88820] text-white' : 'text-[#E88820] hover:bg-white/10' }}">
                         ★ Super Admin Hub
+                    </a>
+                    @php $pendingBlogsCount = \App\Models\BlogPost::where('status', 'pending')->count(); @endphp
+                    <a href="{{ route('admin.super.blogs') }}"
+                       class="flex items-center justify-between px-4 py-2.5 rounded-sm font-semibold transition {{ request()->routeIs('admin.super.blogs*') ? 'bg-[#E88820] text-white' : 'text-white/90 hover:bg-white/10' }}">
+                        <span>Blog Approvals</span>
+                        @if($pendingBlogsCount > 0)
+                            <span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">{{ $pendingBlogsCount }}</span>
+                        @endif
                     </a>
                 @endif
                 @php
@@ -82,7 +90,62 @@
     </aside>
 
     {{-- Main Content --}}
-    <main class="flex-1 p-6 md:p-10 max-w-6xl">
+    @php
+        $notifCampusId = auth()->user()->isSuperAdmin()
+            ? session('admin_campus_id', \App\Models\Campus::where('slug', 'vellore')->value('id'))
+            : auth()->user()->campus_id;
+        $navNotifications = $notifCampusId
+            ? \App\Models\AdminMessage::where('campus_id', $notifCampusId)->where('is_read', false)->orderByDesc('id')->limit(10)->get()
+            : collect();
+    @endphp
+    <div class="flex-1 flex flex-col">
+        {{-- Top Admin Bar with Notification Bell --}}
+        <div class="bg-white border-b border-[#F3E8E2] px-6 py-3 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#901820]">
+                {{ auth()->user()->name }} ({{ auth()->user()->isSuperAdmin() ? 'Super Admin' : 'Campus Admin' }})
+            </span>
+
+            <div class="relative">
+                <button type="button" onclick="document.getElementById('admin-notif-dropdown').classList.toggle('hidden')"
+                        aria-label="Admin Notifications"
+                        class="relative p-2 rounded-full hover:bg-[#FFF8F1] text-[#901820] cursor-pointer transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                    @if($navNotifications->count() > 0)
+                        <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center">
+                            {{ $navNotifications->count() }}
+                        </span>
+                    @endif
+                </button>
+
+                <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-sm border border-[#F3E8E2] shadow-xl z-50 overflow-hidden">
+                    <div class="bg-[#901820] text-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider flex justify-between">
+                        <span>Notifications</span>
+                        <span>{{ $navNotifications->count() }} Unread</span>
+                    </div>
+                    <div class="max-h-80 overflow-y-auto divide-y divide-[#F3E8E2]">
+                        @forelse($navNotifications as $n)
+                            <div class="p-3.5 text-xs">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <strong class="text-[#901820]">{{ $n->subject }}</strong>
+                                    <span class="text-[10px] text-[#404040]">{{ $n->created_at->diffForHumans() }}</span>
+                                </div>
+                                <p class="text-[#333333] mb-2">{{ $n->message }}</p>
+                                <form action="{{ route('admin.messages.read', $n) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="text-[11px] font-semibold text-[#E88820] hover:underline cursor-pointer">Mark as Read ✓</button>
+                                </form>
+                            </div>
+                        @empty
+                            <div class="p-4 text-center text-xs text-[#404040]">No unread notifications.</div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main class="flex-1 p-6 md:p-10 max-w-6xl">
         @if(session('status'))
             <div class="mb-6 rounded-sm bg-green-50 border border-green-300 text-green-900 px-4 py-3 text-sm font-medium">
                 {{ session('status') }}
@@ -100,7 +163,8 @@
         @endif
 
         @yield('content')
-    </main>
+        </main>
+    </div>
 </div>
 </body>
 </html>

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BlogPost;
 use App\Models\Campus;
 use App\Models\EventPopup;
 use App\Models\SiteSetting;
@@ -313,10 +314,70 @@ class AdminCmsTest extends TestCase
             'category' => 'Campus Life',
             'summary' => 'Students showcased 40+ working STEM models.',
             'body' => 'Full weekly blog article body for Velammal Bodhi Campus Vellore.',
+            'video_url' => 'https://www.youtube.com/watch?v=CFyqVwEOxjA',
+            'instagram_url' => 'https://www.instagram.com/velammal_bodhi_vellore/',
+            'facebook_url' => 'https://www.facebook.com/VelammalBodhiCampusPonneri/',
+            'article_label' => 'Read Press Release',
+            'article_url' => 'https://vbcvellore.com',
+        ])->assertRedirect();
+
+        // Blog is pending approval — NOT visible publicly yet
+        $this->get('/blog')
+            ->assertStatus(200)
+            ->assertDontSee('Science Expo Highlights at Vellore');
+
+        $post = BlogPost::where('title', 'Science Expo Highlights at Vellore')->firstOrFail();
+        $this->assertSame('pending', $post->status);
+
+        $this->post('/admin/logout');
+
+        // 4. Super Admin rejects with reason -> Campus Admin gets notified in Notification Bell
+        $this->post('/admin/login', [
+            'email' => 'superadmin@velammal.com',
+            'password' => 'SuperAdmin@2026',
+        ]);
+
+        $this->post('/admin/super/blogs/' . $post->id . '/reject', [
+            'rejection_reason' => 'Please add student winner names before publishing.',
+        ])->assertRedirect();
+
+        $this->post('/admin/logout');
+
+        $this->post('/admin/login', [
+            'email' => 'vbcvellore@gmail.com',
+            'password' => 'Vbcvellore@123',
+        ]);
+
+        $this->get('/admin')
+            ->assertStatus(200)
+            ->assertSee('Blog Rejected: Science Expo Highlights at Vellore')
+            ->assertSee('Please add student winner names before publishing.');
+
+        $this->post('/admin/logout');
+
+        // 5. Super Admin edits & approves -> Now live on /blog and /blog/{slug} with links
+        $this->post('/admin/login', [
+            'email' => 'superadmin@velammal.com',
+            'password' => 'SuperAdmin@2026',
+        ]);
+
+        $this->post('/admin/super/blogs/' . $post->id . '/update', [
+            'title' => 'Science Expo Highlights at Vellore (Edited)',
+            'category' => 'Campus Life',
+            'summary' => 'Students showcased 40+ working STEM models.',
+            'body' => 'Updated article body with winner names.',
+            'approve_now' => '1',
         ])->assertRedirect();
 
         $this->get('/blog')
             ->assertStatus(200)
-            ->assertSee('Science Expo Highlights at Vellore');
+            ->assertSee('Science Expo Highlights at Vellore (Edited)');
+
+        $this->get('/blog/' . $post->slug)
+            ->assertStatus(200)
+            ->assertSee('Updated article body with winner names.')
+            ->assertSee('Instagram')
+            ->assertSee('Facebook')
+            ->assertSee('Read Press Release');
     }
 }

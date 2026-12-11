@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\AdminGalleryController;
 use App\Http\Controllers\Admin\AdminHomeController;
 use App\Http\Controllers\Admin\AdminPageContentController;
 use App\Http\Controllers\Admin\AdminPopupController;
+use App\Http\Controllers\Admin\SuperAdminBlogController;
 use App\Http\Controllers\Admin\SuperAdminController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +46,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/super/admins/{user}', [SuperAdminController::class, 'destroyCampusAdmin'])->name('super.admins.destroy');
         Route::post('/super/messages', [SuperAdminController::class, 'sendMessage'])->name('super.messages.store');
         Route::post('/super/monday-reminders', [SuperAdminController::class, 'triggerMondayReminders'])->name('super.monday-reminders');
+        Route::get('/super/blogs', [SuperAdminBlogController::class, 'index'])->name('super.blogs');
+        Route::post('/super/blogs/{blogPost}/approve', [SuperAdminBlogController::class, 'approve'])->name('super.blogs.approve');
+        Route::post('/super/blogs/{blogPost}/update', [SuperAdminBlogController::class, 'update'])->name('super.blogs.update');
+        Route::post('/super/blogs/{blogPost}/reject', [SuperAdminBlogController::class, 'reject'])->name('super.blogs.reject');
 
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
