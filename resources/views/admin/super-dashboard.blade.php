@@ -123,4 +123,43 @@
         </button>
     </form>
 </div>
+
+{{-- Campus Admin Accounts --}}
+<div class="bg-white rounded-sm border border-[#F3E8E2] p-6 shadow-sm max-w-4xl mt-8">
+    <h2 class="text-xl font-bold text-[#901820] mb-1">Campus Website Admin Logins</h2>
+    <p class="text-xs text-[#404040] mb-4">Create login credentials for each campus's Website Admin. They can only edit their assigned campus.</p>
+
+    <form action="{{ route('admin.super.admins.store') }}" method="POST" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+        @csrf
+        <input type="text" name="name" required placeholder="Admin Name" class="rounded-sm border border-[#F3E8E2] px-3 py-2 text-xs">
+        <input type="email" name="email" required placeholder="campus@velammal.com" class="rounded-sm border border-[#F3E8E2] px-3 py-2 text-xs">
+        <input type="password" name="password" required minlength="6" placeholder="Password (min 6)" class="rounded-sm border border-[#F3E8E2] px-3 py-2 text-xs">
+        <select name="campus_id" required class="rounded-sm border border-[#F3E8E2] px-3 py-2 text-xs">
+            @foreach($campuses as $c)
+                <option value="{{ $c->id }}">{{ $c->name }}</option>
+            @endforeach
+        </select>
+        <button type="submit" class="rounded-sm bg-[#E88820] hover:bg-[#D17615] text-white px-4 py-2 text-xs font-semibold uppercase tracking-wider cursor-pointer">
+            Create Admin
+        </button>
+    </form>
+
+    <div class="divide-y divide-[#F3E8E2] border-t border-[#F3E8E2] text-xs">
+        @foreach($campusAdmins as $adminUser)
+            <div class="py-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <strong class="text-[#901820]">{{ $adminUser->name }}</strong>
+                    <span class="text-[#404040] ml-2">{{ $adminUser->email }}</span>
+                    <span class="ml-2 px-2 py-0.5 rounded-full bg-[#FFF8F1] border border-[#F3E8E2] text-[#901820] font-semibold">
+                        {{ $adminUser->campus?->name ?? 'Unassigned' }}
+                    </span>
+                </div>
+                <form action="{{ route('admin.super.admins.destroy', $adminUser) }}" method="POST" onsubmit="return confirm('Remove this campus admin?')">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="text-red-700 font-semibold hover:underline cursor-pointer">Remove</button>
+                </form>
+            </div>
+        @endforeach
+    </div>
+</div>
 @endsection

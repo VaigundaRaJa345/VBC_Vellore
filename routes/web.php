@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminDisclosureController;
 use App\Http\Controllers\Admin\AdminFooterController;
 use App\Http\Controllers\Admin\AdminGalleryController;
+use App\Http\Controllers\Admin\AdminHomeController;
+use App\Http\Controllers\Admin\AdminPageContentController;
 use App\Http\Controllers\Admin\AdminPopupController;
 use App\Http\Controllers\Admin\SuperAdminController;
 use App\Http\Controllers\PageController;
@@ -35,8 +37,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/super', [SuperAdminController::class, 'index'])->name('super.index');
         Route::post('/super/switch-campus', [SuperAdminController::class, 'switchCampus'])->name('super.switch');
         Route::post('/super/campuses', [SuperAdminController::class, 'storeCampus'])->name('super.campuses.store');
+        Route::post('/super/admins', [SuperAdminController::class, 'storeCampusAdmin'])->name('super.admins.store');
+        Route::delete('/super/admins/{user}', [SuperAdminController::class, 'destroyCampusAdmin'])->name('super.admins.destroy');
 
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/home-builder', [AdminHomeController::class, 'index'])->name('home-builder');
+        Route::post('/home-builder/banners', [AdminHomeController::class, 'storeBanner'])->name('home-builder.banners.store');
+        Route::delete('/home-builder/banners/{campusBanner}', [AdminHomeController::class, 'destroyBanner'])->name('home-builder.banners.destroy');
+        Route::post('/home-builder/settings', [AdminHomeController::class, 'updateSettings'])->name('home-builder.settings');
+
+        Route::get('/pages', [AdminPageContentController::class, 'index'])->name('pages');
+        Route::post('/pages', [AdminPageContentController::class, 'update'])->name('pages.update');
 
         Route::get('/achievements', [AdminAchievementController::class, 'index'])->name('achievements');
         Route::post('/achievements', [AdminAchievementController::class, 'store'])->name('achievements.store');

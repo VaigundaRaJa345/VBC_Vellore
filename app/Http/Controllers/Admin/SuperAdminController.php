@@ -10,10 +10,12 @@ use App\Models\EnquiryLog;
 use App\Models\EventPopup;
 use App\Models\GalleryItem;
 use App\Models\SiteVisit;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -55,6 +57,7 @@ class SuperAdminController extends Controller
 
         return view('admin.super-dashboard', [
             'campuses' => $campuses,
+            'campusAdmins' => User::with('campus')->where('role', 'admin')->orderBy('name')->get(),
             'selectedCampusId' => session('admin_campus_id', Campus::where('slug', 'vellore')->value('id')),
             'networkVisits' => $networkVisits,
             'networkLiveUsers' => $networkLiveUsers,
@@ -103,5 +106,40 @@ class SuperAdminController extends Controller
         session(['admin_campus_id' => $campus->id]);
 
         return back()->with('status', 'Campus "' . $campus->name . '" created and selected.');
+    }
+
+    public function storeCampusAdmin(Request $request): RedirectResponse
+    {
+        $this->ensureSuperAdmin();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:6'],
+            'campus_id' => ['required', 'exists:campuses,id'],
+        ]);
+
+        User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'admin',
+            'campus_id' => $validated['campus_id'],
+        ]);
+
+        return back()->with('status', 'Campus Admin account created for ' . $validated['email'] . '.');
+    }
+
+    public function destroyCampusAdmin(User $user): RedirectResponse
+    {
+        $this->ensureSuperAdmin();
+
+        if ($user->isSuperAdmin()) {
+            abort(403, 'Cannot delete Super Admin.');
+        }
+
+        $user->delete();
+
+        return back()->with('status', 'Campus Admin account removed.');
     }
 }

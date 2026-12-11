@@ -148,4 +148,63 @@ class AdminCmsTest extends TestCase
             ->assertSee('Enquiries Received')
             ->assertSee('Vellore, IN');
     }
+
+    public function test_campus_admin_can_customize_home_banners_hero_stats_and_pages_without_coding(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $vellore = Campus::where('slug', 'vellore')->firstOrFail();
+
+        // Super Admin creates a dedicated Campus Admin account for Vellore
+        $this->post('/admin/login', [
+            'email' => 'superadmin@velammal.com',
+            'password' => 'SuperAdmin@2026',
+        ]);
+
+        $this->post('/admin/super/admins', [
+            'name' => 'Vellore Web Admin',
+            'email' => 'webadmin.vellore@velammal.com',
+            'password' => 'Vellore@2026',
+            'campus_id' => $vellore->id,
+        ])->assertRedirect();
+
+        $this->post('/admin/logout');
+
+        // Campus Admin logs in
+        $this->post('/admin/login', [
+            'email' => 'webadmin.vellore@velammal.com',
+            'password' => 'Vellore@2026',
+        ])->assertRedirect('/admin');
+
+        // Upload Home Banner
+        $this->post('/admin/home-builder/banners', [
+            'title' => 'New Campus Banner 2027',
+            'photo' => UploadedFile::fake()->image('banner1.jpg'),
+        ])->assertRedirect();
+
+        // Update Home Hero & Stats
+        $this->post('/admin/home-builder/settings', [
+            'hero_title' => 'Empowering Future',
+            'hero_title_italic' => 'Innovators.',
+            'stat_1_value' => '95',
+            'stat_1_label' => 'Smart Classrooms',
+            'video_1_id' => 'https://www.youtube.com/watch?v=CFyqVwEOxjA',
+        ])->assertRedirect();
+
+        // Update About Page content
+        $this->post('/admin/pages', [
+            'about_title' => 'Vellore Legacy of Excellence',
+        ])->assertRedirect();
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('New Campus Banner 2027')
+            ->assertSee('Empowering Future')
+            ->assertSee('Innovators.')
+            ->assertSee('Smart Classrooms');
+
+        $this->get('/about')
+            ->assertStatus(200)
+            ->assertSee('Vellore Legacy of Excellence');
+    }
 }

@@ -4,9 +4,9 @@
 <section class="bg-[#FFF8F1] py-16 border-b border-[#F3E8E2]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
         <p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#E88820] mb-2">Academics</p>
-        <h1 class="font-serif text-4xl md:text-5xl font-bold text-[#901820] mb-4">A Curriculum Built on Rigor &amp; Wonder</h1>
+        <h1 class="font-serif text-4xl md:text-5xl font-bold text-[#901820] mb-4">{{ \App\Models\SiteSetting::getValue('academics_title', 'A Curriculum Built on Rigor & Wonder') }}</h1>
         <p class="text-base text-[#404040] max-w-3xl leading-relaxed">
-            {{ config('campus.name') }} delivers the CBSE curriculum enhanced by our Daily Review and Test System (DRTS), VISTO competency assessments, and integrated competitive foundation.
+            {{ \App\Models\SiteSetting::getValue('academics_intro', config('campus.name') . ' delivers the CBSE curriculum enhanced by our Daily Review and Test System (DRTS), VISTO competency assessments, and integrated competitive foundation.') }}
         </p>
     </div>
 </section>

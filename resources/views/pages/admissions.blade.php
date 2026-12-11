@@ -9,9 +9,9 @@
             </div>
         @endif
         <p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#E88820] mb-2">Admissions 2027–28</p>
-        <h1 class="font-serif text-4xl md:text-5xl font-bold text-[#901820] mb-4">A Place Where Potential Meets Purpose</h1>
+        <h1 class="font-serif text-4xl md:text-5xl font-bold text-[#901820] mb-4">{{ \App\Models\SiteSetting::getValue('admissions_title', 'A Place Where Potential Meets Purpose') }}</h1>
         <p class="text-base text-[#404040] max-w-3xl">
-            Applications are open for Pre-KG through Grade XII at {{ config('campus.name') }}.
+            {{ \App\Models\SiteSetting::getValue('admissions_intro', 'Applications are open for Pre-KG through Grade XII at ' . config('campus.name') . '.') }}
         </p>
     </div>
 </section>

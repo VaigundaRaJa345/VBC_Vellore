@@ -16,7 +16,7 @@
                 <p><strong>Address:</strong><br>{{ config('campus.address') }}</p>
                 <p><strong>Phone:</strong><br>{{ implode(' / ', config('campus.phones')) }}</p>
                 <p><strong>Email:</strong><br>{{ config('campus.email') }}</p>
-                <p><strong>Office Hours:</strong><br>Monday – Saturday, 8:30 AM – 4:30 PM</p>
+                <p><strong>Office Hours:</strong><br>{{ \App\Models\SiteSetting::getValue('contact_hours', 'Monday – Saturday, 8:30 AM – 4:30 PM') }}</p>
                 <a href="{{ config('campus.google_maps_url') }}" target="_blank" rel="noopener"
                    class="inline-block text-xs font-semibold uppercase tracking-wider text-[#E88820] hover:text-[#901820]">
                     Open in Google Maps →

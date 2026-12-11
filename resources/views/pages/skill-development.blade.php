@@ -8,9 +8,9 @@
             <span class="h-px w-10 bg-[#E88820]"></span>
             <p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#E88820]">High-focus programmes</p>
         </div>
-        <h1 class="font-serif text-4xl md:text-5xl font-bold mb-4">Skill Development</h1>
+        <h1 class="font-serif text-4xl md:text-5xl font-bold mb-4">{{ \App\Models\SiteSetting::getValue('skills_title', 'Skill Development') }}</h1>
         <p class="text-base md:text-lg text-white/85 max-w-3xl leading-relaxed">
-            Creative, confident and prepared for the future — learning that goes far beyond academics at {{ config('campus.name') }}.
+            {{ \App\Models\SiteSetting::getValue('skills_intro', 'Creative, confident and prepared for the future — learning that goes far beyond academics at ' . config('campus.name') . '.') }}
         </p>
     </div>
 </section>

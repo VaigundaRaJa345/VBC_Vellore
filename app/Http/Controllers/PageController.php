@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Achievement;
 use App\Models\Campus;
+use App\Models\CampusBanner;
 use App\Models\DisclosureItem;
 use App\Models\EventPopup;
 use App\Models\GalleryItem;
+use App\Models\SiteSetting;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -28,11 +30,18 @@ class PageController extends Controller
         $activePopup = EventPopup::where('is_active', true)
             ->when($campusId, fn ($q) => $q->where('campus_id', $campusId))
             ->first();
+        $banners = CampusBanner::where('is_active', true)
+            ->when($campusId, fn ($q) => $q->where('campus_id', $campusId))
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
 
         return view('pages.home', [
             'achievements' => $achievements,
             'activePopup' => $activePopup,
-            'metaTitle' => 'Velammal Bodhi Campus – Vellore | Where Wisdom Meets Ambition',
+            'banners' => $banners,
+            'campusId' => $campusId,
+            'metaTitle' => SiteSetting::getValue('campus_name', config('campus.name'), $campusId) . ' | Where Wisdom Meets Ambition',
             'metaDescription' => 'Velammal Bodhi Campus – Vellore: CBSE Affiliated residential & co-educational school with integrated IIT-JEE, NEET & Olympiad foundation from Grade VI+. Admissions open for 2027–28.',
         ]);
     }

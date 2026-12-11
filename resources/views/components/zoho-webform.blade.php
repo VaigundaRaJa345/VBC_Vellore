@@ -23,7 +23,7 @@
         <input type="hidden" name="actionType" value="{{ config('zoho.action_type') }}">
         <input type="hidden" name="returnURL" value="{{ url('/admissions?submitted=1') }}">
         {{-- Preferred Campus (LEADCF7) & Source Site Identification (LEADCF10 / Campaign Name) --}}
-        <input type="hidden" name="LEADCF7" value="{{ config('zoho.preferred_campus') }}">
+        <input type="hidden" name="LEADCF7" value="{{ \App\Models\SiteSetting::getValue('zoho_preferred_campus', config('zoho.preferred_campus')) }}">
         <input type="hidden" name="Lead Source" value="Website">
         <input type="hidden" name="LEADCF10" value="vbcvellore.com | {{ request()->path() === '/' ? 'home' : request()->path() }}">
         <input type="text" style="display:none;" name="aG9uZXlwb3Q" value="" tabindex="-1" autocomplete="off">

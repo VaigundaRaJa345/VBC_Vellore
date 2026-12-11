@@ -25,15 +25,27 @@
 @endpush
 
 @section('content')
+    @php
+        $cid = $campusId ?? null;
+        $gs = fn (string $k, ?string $d = '') => \App\Models\SiteSetting::getValue($k, $d, $cid);
+        $bannerSlides = (isset($banners) && $banners->isNotEmpty())
+            ? $banners->map(fn ($b) => ['src' => asset($b->image_path), 'alt' => $b->title ?: 'Campus Banner', 'url' => $b->link_url])->all()
+            : collect(['achiever-1.jpg', 'achiever-2.jpg', 'achiever-3.jpg'])->map(fn ($f, $i) => ['src' => asset('images/' . $f), 'alt' => 'Velammal Bodhi Campus Achievers Banner ' . ($i + 1), 'url' => null])->all();
+        $bannerCount = count($bannerSlides);
+    @endphp
     {{-- 0. Recent Achievers Banner Carousel --}}
     <section aria-label="Recent achievers" class="relative bg-[#FFF8F1] border-b border-[#F3E8E2] overflow-hidden reveal">
-        <div class="relative w-full h-[220px] sm:h-[340px] md:h-[420px] lg:h-[480px] overflow-hidden" id="achiever-carousel">
+        <div class="relative w-full h-[220px] sm:h-[340px] md:h-[420px] lg:h-[480px] overflow-hidden" id="achiever-carousel" data-total-slides="{{ $bannerCount }}">
             <div id="achiever-track" class="flex h-full transition-transform duration-700 ease-out">
-                @foreach(['achiever-1.jpg', 'achiever-2.jpg', 'achiever-3.jpg'] as $idx => $banner)
+                @foreach($bannerSlides as $slide)
                     <div class="w-full h-full shrink-0 flex items-center justify-center bg-[#FFF8F1] px-2 sm:px-6">
-                        <img src="{{ asset('images/' . $banner) }}"
-                             alt="Velammal Bodhi Campus Achievers Banner {{ $idx + 1 }}"
-                             class="w-full h-full object-contain">
+                        @if($slide['url'])
+                            <a href="{{ $slide['url'] }}" target="_blank" rel="noopener" class="w-full h-full flex items-center justify-center">
+                                <img src="{{ $slide['src'] }}" alt="{{ $slide['alt'] }}" class="w-full h-full object-contain">
+                            </a>
+                        @else
+                            <img src="{{ $slide['src'] }}" alt="{{ $slide['alt'] }}" class="w-full h-full object-contain">
+                        @endif
                     </div>
                 @endforeach
             </div>
@@ -55,10 +67,10 @@
             {{-- Bottom Counter & Dots --}}
             <div class="absolute bottom-2.5 sm:bottom-4 inset-x-4 sm:inset-x-8 flex items-center justify-between pointer-events-none">
                 <span id="achiever-counter" class="pointer-events-auto rounded-full bg-white/90 border border-[#F3E8E2] px-3 py-1 text-[11px] font-semibold tracking-widest text-[#901820] shadow-sm">
-                    01 / 03
+                    01 / {{ str_pad((string) $bannerCount, 2, '0', STR_PAD_LEFT) }}
                 </span>
                 <div class="pointer-events-auto flex items-center gap-2 bg-white/90 border border-[#F3E8E2] rounded-full px-3 py-1.5 shadow-sm">
-                    @for($i = 0; $i < 3; $i++)
+                    @for($i = 0; $i < $bannerCount; $i++)
                         <button type="button" onclick="goToAchieverSlide({{ $i }})"
                                 data-achiever-dot="{{ $i }}"
                                 aria-label="Go to achiever banner {{ $i + 1 }}"
@@ -76,15 +88,15 @@
                 <div class="flex items-center gap-3 mb-4">
                     <span class="h-px w-10 bg-[#E88820]"></span>
                     <span class="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#901820]">
-                        CBSE Affiliated · Residential &amp; Co-Educational · Vellore
+                        {{ $gs('hero_eyebrow', 'CBSE Affiliated · Residential & Co-Educational · Vellore') }}
                     </span>
                 </div>
                 <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-[#901820] leading-[1.06] mb-5">
-                    Where Wisdom <br>
-                    <em class="italic text-[#E88820] font-semibold">Meets Ambition.</em>
+                    {{ $gs('hero_title', 'Where Wisdom') }} <br>
+                    <em class="italic text-[#E88820] font-semibold">{{ $gs('hero_title_italic', 'Meets Ambition.') }}</em>
                 </h1>
                 <p class="text-base md:text-lg text-[#404040] leading-relaxed max-w-2xl mb-8">
-                    {{ config('campus.name') }} blends rigorous CBSE academics with integrated IIT-JEE, NEET &amp; Olympiad foundation from Grade VI+, nurturing confident, compassionate global leaders.
+                    {{ $gs('hero_subtitle', config('campus.name') . ' blends rigorous CBSE academics with integrated IIT-JEE, NEET & Olympiad foundation from Grade VI+, nurturing confident, compassionate global leaders.') }}
                 </p>
                 <div class="flex flex-wrap items-center gap-4">
                     <button type="button" onclick="openHomeAdmissionPopup()"
@@ -148,10 +160,18 @@
     </section>
 
     {{-- 3. Holistic Growth & Campus Proof Strip --}}
+    @php
+        $dynamicStats = [
+            ['value' => $gs('stat_1_value', '78'), 'label' => $gs('stat_1_label', 'Classrooms')],
+            ['value' => $gs('stat_2_value', '6'), 'label' => $gs('stat_2_label', 'Laboratories')],
+            ['value' => $gs('stat_3_value', '850+'), 'label' => $gs('stat_3_label', 'Students')],
+            ['value' => $gs('stat_4_value', '40 yrs'), 'label' => $gs('stat_4_label', 'Of Excellence')],
+        ];
+    @endphp
     <section class="py-16 bg-[#333333] text-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-                @foreach(config('campus.highlights') as $index => $stat)
+                @foreach($dynamicStats as $index => $stat)
                     @php
                         preg_match('/^(\d+)(.*)$/', trim($stat['value']), $matches);
                         $countTarget = $matches[1] ?? '0';
@@ -250,19 +270,19 @@
             @php
                 $videoTestimonials = [
                     [
-                        'id' => 'CFyqVwEOxjA',
-                        'badge' => 'Parent & Student Story',
-                        'title' => "From Velammal to IIT Kharagpur | Rithikesh's Journey",
+                        'id' => $gs('video_1_id', 'CFyqVwEOxjA'),
+                        'badge' => $gs('video_1_badge', 'Parent & Student Story'),
+                        'title' => $gs('video_1_title', "From Velammal to IIT Kharagpur | Rithikesh's Journey"),
                     ],
                     [
-                        'id' => 'oB8UB0WguN0',
-                        'badge' => 'JEE Success Story',
-                        'title' => "From 9th Grade to IIT Madras | Lakshana's Journey",
+                        'id' => $gs('video_2_id', 'oB8UB0WguN0'),
+                        'badge' => $gs('video_2_badge', 'JEE Success Story'),
+                        'title' => $gs('video_2_title', "From 9th Grade to IIT Madras | Lakshana's Journey"),
                     ],
                     [
-                        'id' => 'HZWkZtQ0qjg',
-                        'badge' => 'NEET Success Story',
-                        'title' => "From Nagapattinam to NEET Rank 550 | Nilavarasi's Journey",
+                        'id' => $gs('video_3_id', 'HZWkZtQ0qjg'),
+                        'badge' => $gs('video_3_badge', 'NEET Success Story'),
+                        'title' => $gs('video_3_title', "From Nagapattinam to NEET Rank 550 | Nilavarasi's Journey"),
                     ],
                 ];
             @endphp
@@ -348,10 +368,10 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6">
             <p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#E88820] mb-3">Admissions Open</p>
             <h2 class="font-serif text-3xl md:text-5xl font-bold mb-4">
-                Admissions are now open for <em class="italic text-[#E88820]">2027 – 28.</em>
+                {{ $gs('cta_banner_heading', 'Admissions are now open for') }} <em class="italic text-[#E88820]">{{ $gs('cta_banner_year', '2027 – 28.') }}</em>
             </h2>
             <p class="text-sm md:text-base text-white/85 mb-8">
-                Pre-KG to Grade XII · CBSE · Residential &amp; Day-Scholar Options at Vellore
+                {{ $gs('cta_banner_subtext', 'Pre-KG to Grade XII · CBSE · Residential & Day-Scholar Options at Vellore') }}
             </p>
             <div class="flex flex-wrap items-center justify-center gap-4">
                 <button type="button" onclick="openHomeAdmissionPopup()"
@@ -548,7 +568,7 @@
         const carousel = document.getElementById('achiever-carousel');
         const counterEl = document.getElementById('achiever-counter');
         const dots = document.querySelectorAll('[data-achiever-dot]');
-        const totalSlides = 3;
+        const totalSlides = parseInt(carousel?.dataset.totalSlides || '3', 10);
         let currentSlide = 0;
         let autoTimer = null;
 
@@ -556,7 +576,7 @@
             if (!track) return;
             track.style.transform = 'translateX(-' + (currentSlide * 100) + '%)';
             if (counterEl) {
-                counterEl.textContent = '0' + (currentSlide + 1) + ' / 0' + totalSlides;
+                counterEl.textContent = String(currentSlide + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
             }
             dots.forEach(function (dot, idx) {
                 if (idx === currentSlide) {
