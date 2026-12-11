@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\AdminPageContentController;
 use App\Http\Controllers\Admin\AdminPopupController;
 use App\Http\Controllers\Admin\SuperAdminBlogController;
 use App\Http\Controllers\Admin\SuperAdminController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,7 @@ Route::get('/disclosure', [PageController::class, 'disclosure'])->name('disclosu
 Route::get('/disclosures', [PageController::class, 'disclosure'])->name('disclosures');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
+Route::post('/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');

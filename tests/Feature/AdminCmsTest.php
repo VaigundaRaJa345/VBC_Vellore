@@ -379,5 +379,12 @@ class AdminCmsTest extends TestCase
             ->assertSee('Instagram')
             ->assertSee('Facebook')
             ->assertSee('Read Press Release');
+
+        // 6. Footer newsletter subscribe saves subscriber locally
+        $this->postJson('/subscribe', ['email' => 'parent@example.com'])
+            ->assertStatus(201)
+            ->assertJsonFragment(['message' => 'Subscribed ✓']);
+
+        $this->assertDatabaseHas('newsletter_subscribers', ['email' => 'parent@example.com']);
     }
 }

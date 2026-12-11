@@ -186,8 +186,9 @@
                     <p class="text-sm leading-relaxed text-white/80 mb-5">
                         {{ $footerMission }}
                     </p>
-                    <form onsubmit="event.preventDefault(); this.querySelector('button').textContent='Subscribed ✓';" class="flex gap-2">
-                        <input type="email" required placeholder="Your email for campus updates"
+                    <form id="footer-subscribe-form" onsubmit="submitFooterSubscribe(event, this)" class="flex gap-2">
+                        @csrf
+                        <input type="email" name="email" required placeholder="Your email for campus updates"
                                class="w-full rounded-sm bg-white/10 border border-white/20 px-3 py-2 text-xs text-white placeholder:text-white/50 focus:outline-none focus:border-[#E88820]">
                         <button type="submit" class="shrink-0 rounded-sm bg-[#E88820] hover:bg-[#D17615] text-white px-4 py-2 text-xs font-semibold uppercase tracking-wider cursor-pointer">
                             Subscribe
@@ -280,6 +281,36 @@
             }, { threshold: 0.12 });
             els.forEach(function (el) { observer.observe(el); });
         });
+
+        function submitFooterSubscribe(event, form) {
+            event.preventDefault();
+            const btn = form.querySelector('button[type="submit"]');
+            const emailInput = form.querySelector('input[name="email"]');
+            const token = form.querySelector('input[name="_token"]')?.value || '';
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            fetch('{{ route('newsletter.subscribe') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': token
+                },
+                body: JSON.stringify({ email: emailInput.value })
+            }).then(function (res) {
+                if (res.ok) {
+                    btn.textContent = 'Subscribed ✓';
+                    emailInput.value = '';
+                } else {
+                    btn.textContent = 'Try Again';
+                    btn.disabled = false;
+                }
+            }).catch(function () {
+                btn.textContent = 'Try Again';
+                btn.disabled = false;
+            });
+        }
     </script>
     @stack('scripts')
 </body>
