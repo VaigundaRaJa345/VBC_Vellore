@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Concerns\ResolvesAdminCampus;
 use App\Http\Controllers\Controller;
 use App\Models\Achievement;
+use App\Models\AdminMessage;
+use App\Models\BlogPost;
 use App\Models\DisclosureItem;
 use App\Models\EnquiryLog;
 use App\Models\EventPopup;
 use App\Models\GalleryItem;
 use App\Models\SiteVisit;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -52,11 +55,26 @@ class AdminDashboardController extends Controller
             ->limit(8)
             ->get();
 
+        $unreadMessages = AdminMessage::with('sender')
+            ->where('campus_id', $campusId)
+            ->where('is_read', false)
+            ->orderByDesc('id')
+            ->get();
+
+        $publishedBlogThisWeek = BlogPost::where('campus_id', $campusId)
+            ->where('is_published', true)
+            ->where('published_at', '>=', now()->startOfWeek())
+            ->exists();
+
         return view('admin.dashboard', [
             'campus' => $this->activeCampus(),
             'achievementsCount' => Achievement::where('campus_id', $campusId)->count(),
             'disclosuresUploaded' => DisclosureItem::where('campus_id', $campusId)->whereNotNull('document_path')->count(),
             'galleryCount' => GalleryItem::where('campus_id', $campusId)->count(),
+            'blogCount' => BlogPost::where('campus_id', $campusId)->count(),
+            'publishedBlogThisWeek' => $publishedBlogThisWeek,
+            'isMonday' => now()->isMonday(),
+            'unreadMessages' => $unreadMessages,
             'activePopup' => EventPopup::where('campus_id', $campusId)->where('is_active', true)->first(),
             'totalVisits' => $totalVisits,
             'todayVisits' => $todayVisits,
@@ -68,5 +86,19 @@ class AdminDashboardController extends Controller
             'topPages' => $topPages,
             'recentEnquiries' => $recentEnquiries,
         ]);
+    }
+
+    public function markMessageRead(AdminMessage $adminMessage): RedirectResponse
+    {
+        if ((int) $adminMessage->campus_id !== (int) $this->activeCampusId()) {
+            abort(403);
+        }
+
+        $adminMessage->update([
+            'is_read' => true,
+            'read_at' => now(),
+        ]);
+
+        return back()->with('status', 'Notification marked as read.');
     }
 }

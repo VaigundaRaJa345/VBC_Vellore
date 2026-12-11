@@ -216,6 +216,65 @@
     </div>
 </div>
 
+{{-- Send Custom Message to Individual Campus Admin & Monday Blog Reminders --}}
+<div class="bg-white rounded-sm border border-[#F3E8E2] p-6 shadow-sm max-w-4xl mt-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+            <h2 class="text-xl font-bold text-[#901820]">Send Custom Message to Campus Admin</h2>
+            <p class="text-xs text-[#404040]">Deliver announcements or instructions directly to any individual campus admin dashboard.</p>
+        </div>
+        <form action="{{ route('admin.super.monday-reminders') }}" method="POST">
+            @csrf
+            <button type="submit" class="rounded-sm border border-[#901820] text-[#901820] hover:bg-[#901820] hover:text-white px-4 py-2 text-xs font-semibold uppercase tracking-wider cursor-pointer transition">
+                Send Monday Blog Reminders Now
+            </button>
+        </form>
+    </div>
+
+    <form action="{{ route('admin.super.messages.store') }}" method="POST" class="space-y-3 mb-6">
+        @csrf
+        <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs font-semibold uppercase mb-1">Target Campus *</label>
+                <select name="campus_id" required class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-xs">
+                    @foreach($campuses as $c)
+                        <option value="{{ $c->id }}">{{ $c->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase mb-1">Subject *</label>
+                <input type="text" name="subject" required placeholder="e.g. Upload Annual Day Photos" class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-xs">
+            </div>
+        </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase mb-1">Message *</label>
+            <textarea name="message" rows="2" required placeholder="Write instructions for this campus site admin..." class="w-full rounded-sm border border-[#F3E8E2] px-3 py-2 text-xs"></textarea>
+        </div>
+        <button type="submit" class="rounded-sm bg-[#E88820] hover:bg-[#D17615] text-white px-6 py-2.5 text-xs font-semibold uppercase tracking-wider cursor-pointer">
+            Send Message →
+        </button>
+    </form>
+
+    @if($sentMessages->isNotEmpty())
+        <div class="border-t border-[#F3E8E2] pt-4 space-y-2 text-xs">
+            <p class="font-bold uppercase tracking-wider text-[#901820]">Recent Sent Messages / Reminders</p>
+            @foreach($sentMessages as $m)
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FFF8F1] px-3 py-2 rounded-sm border border-[#F3E8E2]">
+                    <div>
+                        <strong class="text-[#901820]">{{ $m->campus?->name }}</strong>:
+                        <span class="font-semibold">{{ $m->subject }}</span>
+                        <span class="text-[#404040]">— {{ $m->message }}</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $m->is_read ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-900' }}">
+                        {{ $m->is_read ? 'Read' : 'Unread' }}
+                    </span>
+                </div>
+            @endforeach
+        </div>
+    @endif
+</div>
+
 {{-- Activity Logs Across All Campuses --}}
 <div class="bg-white rounded-sm border border-[#F3E8E2] overflow-hidden shadow-sm mt-8">
     <div class="bg-[#901820] text-white px-5 py-3 text-sm font-semibold">Recent Campus Admin Activity Logs</div>

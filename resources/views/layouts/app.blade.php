@@ -97,6 +97,7 @@
                         ['route' => 'academics', 'label' => 'Academics'],
                         ['route' => 'skill-development', 'label' => 'Skill Development'],
                         ['route' => 'gallery', 'label' => 'Gallery'],
+                        ['route' => 'blog', 'label' => 'Blog'],
                         ['route' => 'disclosure', 'label' => 'Disclosure'],
                         ['route' => 'admissions', 'label' => 'Admissions'],
                         ['route' => 'contact', 'label' => 'Contact'],
@@ -201,6 +202,7 @@
                         <li><a href="{{ route('about') }}" class="hover:text-[#E88820] transition">About</a></li>
                         <li><a href="{{ route('academics') }}" class="hover:text-[#E88820] transition">Academics</a></li>
                         <li><a href="{{ route('gallery') }}" class="hover:text-[#E88820] transition">Gallery</a></li>
+                        <li><a href="{{ route('blog') }}" class="hover:text-[#E88820] transition">Weekly Blog</a></li>
                         <li><a href="{{ route('achievements') }}" class="hover:text-[#E88820] transition">Achievements</a></li>
                         <li><a href="{{ route('disclosure') }}" class="hover:text-[#E88820] transition">Disclosure</a></li>
                         <li><a href="{{ route('admissions') }}" class="hover:text-[#E88820] transition">Admissions</a></li>

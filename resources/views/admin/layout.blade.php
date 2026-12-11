@@ -51,6 +51,7 @@
                         ['route' => 'admin.dashboard', 'label' => 'Dashboard & Analytics'],
                         ['route' => 'admin.home-builder', 'label' => 'Home & Branding'],
                         ['route' => 'admin.pages', 'label' => 'Pages & Modules'],
+                        ['route' => 'admin.blog', 'label' => 'Weekly Blog'],
                         ['route' => 'admin.achievements', 'label' => 'Achievements'],
                         ['route' => 'admin.disclosure', 'label' => 'Mandatory Disclosure'],
                         ['route' => 'admin.gallery', 'label' => 'Gallery'],

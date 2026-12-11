@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminAchievementController;
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminBlogController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminDisclosureController;
 use App\Http\Controllers\Admin\AdminFooterController;
@@ -18,6 +19,8 @@ Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/academics', [PageController::class, 'academics'])->name('academics');
 Route::get('/skill-development', [PageController::class, 'skillDevelopment'])->name('skill-development');
 Route::get('/gallery', [PageController::class, 'gallery'])->name('gallery');
+Route::get('/blog', [PageController::class, 'blog'])->name('blog');
+Route::get('/blog/{slug}', [PageController::class, 'blogShow'])->name('blog.show');
 Route::get('/achievements', [PageController::class, 'achievements'])->name('achievements');
 Route::get('/achievements/{slug}', [PageController::class, 'achievementShow'])->name('achievements.show');
 Route::get('/admissions', [PageController::class, 'admissions'])->name('admissions');
@@ -40,6 +43,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/super/campuses/{campus}/toggle', [SuperAdminController::class, 'toggleCampus'])->name('super.campuses.toggle');
         Route::post('/super/admins', [SuperAdminController::class, 'storeCampusAdmin'])->name('super.admins.store');
         Route::delete('/super/admins/{user}', [SuperAdminController::class, 'destroyCampusAdmin'])->name('super.admins.destroy');
+        Route::post('/super/messages', [SuperAdminController::class, 'sendMessage'])->name('super.messages.store');
+        Route::post('/super/monday-reminders', [SuperAdminController::class, 'triggerMondayReminders'])->name('super.monday-reminders');
 
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
@@ -50,6 +55,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/pages', [AdminPageContentController::class, 'index'])->name('pages');
         Route::post('/pages', [AdminPageContentController::class, 'update'])->name('pages.update');
+
+        Route::get('/blog', [AdminBlogController::class, 'index'])->name('blog');
+        Route::post('/blog', [AdminBlogController::class, 'store'])->name('blog.store');
+        Route::delete('/blog/{blogPost}', [AdminBlogController::class, 'destroy'])->name('blog.destroy');
+
+        Route::post('/messages/{adminMessage}/read', [AdminDashboardController::class, 'markMessageRead'])->name('messages.read');
 
         Route::get('/achievements', [AdminAchievementController::class, 'index'])->name('achievements');
         Route::post('/achievements', [AdminAchievementController::class, 'store'])->name('achievements.store');

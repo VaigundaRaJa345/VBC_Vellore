@@ -2,7 +2,46 @@
 
 @section('content')
 <h1 class="text-3xl font-bold text-[#901820] mb-2">Campus Dashboard</h1>
-<p class="text-sm text-[#404040] mb-8">Managing content &amp; analytics for <strong>{{ $campus?->name ?? 'Velammal Bodhi Campus – Vellore' }}</strong>.</p>
+<p class="text-sm text-[#404040] mb-6">Managing content &amp; analytics for <strong>{{ $campus?->name ?? 'Velammal Bodhi Campus – Vellore' }}</strong>.</p>
+
+{{-- Weekly Blog Reminder Banner (every Monday or when pending this week) --}}
+@if(!$publishedBlogThisWeek && $isMonday)
+    <div class="mb-6 rounded-sm bg-amber-50 border-l-4 border-[#E88820] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-[#901820]">Monday Weekly Blog Reminder</p>
+            <p class="text-sm text-[#333333]">It's Monday! Please write and publish this week's blog article for your campus.</p>
+        </div>
+        <a href="{{ route('admin.blog') }}" class="shrink-0 rounded-sm bg-[#E88820] hover:bg-[#D17615] text-white px-4 py-2 text-xs font-semibold uppercase tracking-wider">
+            Write Blog Now →
+        </a>
+    </div>
+@endif
+
+{{-- Unread Notifications / Custom Messages from Super Admin --}}
+@if($unreadMessages->isNotEmpty())
+    <div class="mb-6 space-y-3">
+        @foreach($unreadMessages as $msg)
+            <div class="rounded-sm bg-white border border-[#E88820] border-l-4 border-l-[#901820] p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2 py-0.5 rounded-full bg-[#901820] text-white text-[10px] font-bold uppercase">
+                            {{ $msg->sender ? 'From Super Admin' : 'System Reminder' }}
+                        </span>
+                        <span class="text-xs text-[#404040]">{{ $msg->created_at->diffForHumans() }}</span>
+                    </div>
+                    <h3 class="font-bold text-[#901820] text-sm">{{ $msg->subject }}</h3>
+                    <p class="text-xs text-[#333333] mt-0.5">{{ $msg->message }}</p>
+                </div>
+                <form action="{{ route('admin.messages.read', $msg) }}" method="POST" class="shrink-0">
+                    @csrf
+                    <button type="submit" class="rounded-sm border border-[#901820] text-[#901820] hover:bg-[#901820] hover:text-white px-3 py-1.5 text-xs font-semibold cursor-pointer transition">
+                        Mark Read ✓
+                    </button>
+                </form>
+            </div>
+        @endforeach
+    </div>
+@endif
 
 {{-- Live & Traffic Analytics --}}
 <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
@@ -35,7 +74,14 @@
 </div>
 
 {{-- CMS Quick Counts --}}
-<div class="grid sm:grid-cols-3 gap-5 mb-8">
+<div class="grid sm:grid-cols-4 gap-5 mb-8">
+    <a href="{{ route('admin.blog') }}" class="bg-white rounded-sm border border-[#F3E8E2] p-5 shadow-sm hover:border-[#E88820] transition">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#404040]">Weekly Blog</p>
+        <p class="text-2xl font-bold text-[#901820] mt-1">{{ $blogCount }}</p>
+        <p class="text-[11px] mt-1 {{ $publishedBlogThisWeek ? 'text-green-700 font-semibold' : 'text-[#E88820] font-semibold' }}">
+            {{ $publishedBlogThisWeek ? 'This week published ✓' : 'Pending this week' }}
+        </p>
+    </a>
     <a href="{{ route('admin.achievements') }}" class="bg-white rounded-sm border border-[#F3E8E2] p-5 shadow-sm hover:border-[#E88820] transition">
         <p class="text-xs font-semibold uppercase tracking-wider text-[#404040]">Achievements</p>
         <p class="text-2xl font-bold text-[#901820] mt-1">{{ $achievementsCount }}</p>

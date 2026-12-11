@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Achievement;
+use App\Models\BlogPost;
 use App\Models\Campus;
 use App\Models\CampusBanner;
 use App\Models\DisclosureItem;
@@ -170,6 +171,7 @@ class PageController extends Controller
             url('/academics'),
             url('/skill-development'),
             url('/gallery'),
+            url('/blog'),
             url('/achievements'),
             url('/admissions'),
             url('/enquire'),
@@ -185,5 +187,38 @@ class PageController extends Controller
         return response()
             ->view('pages.sitemap', ['urls' => $urls])
             ->header('Content-Type', 'application/xml');
+    }
+
+    public function blog(Request $request): View
+    {
+        $campusId = $this->currentCampusId();
+        $category = $request->query('category');
+        $query = BlogPost::published()->when($campusId, fn ($q) => $q->where('campus_id', $campusId));
+
+        if ($category && in_array($category, ['Campus Life', 'Academics', 'Parenting', 'Events', 'Achievements'], true)) {
+            $query->where('category', $category);
+        }
+
+        return view('pages.blog', [
+            'posts' => $query->paginate(9)->withQueryString(),
+            'activeCategory' => $category,
+            'metaTitle' => 'Weekly Blog | ' . SiteSetting::getValue('campus_name', config('campus.name'), $campusId),
+            'metaDescription' => 'Weekly articles, academic insights, and campus stories from ' . SiteSetting::getValue('campus_name', config('campus.name'), $campusId),
+        ]);
+    }
+
+    public function blogShow(string $slug): View
+    {
+        $campusId = $this->currentCampusId();
+        $post = BlogPost::where('slug', $slug)
+            ->when($campusId, fn ($q) => $q->where('campus_id', $campusId))
+            ->where('is_published', true)
+            ->firstOrFail();
+
+        return view('pages.blog-show', [
+            'post' => $post,
+            'metaTitle' => $post->title . ' | ' . SiteSetting::getValue('campus_name', config('campus.name'), $campusId),
+            'metaDescription' => $post->summary,
+        ]);
     }
 }

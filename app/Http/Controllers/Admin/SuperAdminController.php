@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Achievement;
 use App\Models\AdminActivityLog;
+use App\Models\AdminMessage;
 use App\Models\Campus;
 use App\Models\DisclosureItem;
 use App\Models\EnquiryLog;
@@ -15,6 +16,7 @@ use App\Models\User;
 use App\Services\CampusProvisioner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -61,6 +63,7 @@ class SuperAdminController extends Controller
             'campuses' => $campuses,
             'campusAdmins' => User::with('campus')->where('role', 'admin')->orderBy('name')->get(),
             'activityLogs' => AdminActivityLog::with(['user', 'campus'])->orderByDesc('id')->limit(30)->get(),
+            'sentMessages' => AdminMessage::with('campus')->orderByDesc('id')->limit(15)->get(),
             'selectedCampusId' => session('admin_campus_id', Campus::where('slug', 'vellore')->value('id')),
             'networkVisits' => $networkVisits,
             'networkLiveUsers' => $networkLiveUsers,
@@ -196,5 +199,37 @@ class SuperAdminController extends Controller
         $user->delete();
 
         return back()->with('status', 'Campus Admin account removed.');
+    }
+
+    public function sendMessage(Request $request): RedirectResponse
+    {
+        $this->ensureSuperAdmin();
+
+        $validated = $request->validate([
+            'campus_id' => ['required', 'exists:campuses,id'],
+            'subject' => ['required', 'string', 'max:255'],
+            'message' => ['required', 'string', 'max:2000'],
+        ]);
+
+        AdminMessage::create([
+            'sender_id' => Auth::id(),
+            'campus_id' => $validated['campus_id'],
+            'subject' => $validated['subject'],
+            'message' => $validated['message'],
+            'is_read' => false,
+        ]);
+
+        $campus = Campus::find($validated['campus_id']);
+        AdminActivityLog::record('Sent Custom Message', 'To ' . $campus?->name . ': ' . $validated['subject'], (int) $validated['campus_id'], $request);
+
+        return back()->with('status', 'Message sent to ' . ($campus?->name ?? 'campus') . ' admin.');
+    }
+
+    public function triggerMondayReminders(): RedirectResponse
+    {
+        $this->ensureSuperAdmin();
+        Artisan::call('blog:send-monday-reminders');
+
+        return back()->with('status', 'Monday blog reminders dispatched to active campuses without a post this week.');
     }
 }

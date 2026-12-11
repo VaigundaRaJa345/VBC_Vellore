@@ -272,4 +272,51 @@ class AdminCmsTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Best CBSE School in Vellore, Tamil Nadu');
     }
+
+    public function test_weekly_blog_monday_reminders_and_super_admin_custom_messages(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $vellore = Campus::where('slug', 'vellore')->firstOrFail();
+
+        // 1. Monday reminder runs for active Vellore campus (no blog this week yet)
+        $this->artisan('blog:send-monday-reminders')
+            ->assertExitCode(0);
+
+        // 2. Super Admin sends a custom message to Vellore campus admin
+        $this->post('/admin/login', [
+            'email' => 'superadmin@velammal.com',
+            'password' => 'SuperAdmin@2026',
+        ]);
+
+        $this->post('/admin/super/messages', [
+            'campus_id' => $vellore->id,
+            'subject' => 'Upload Annual Day Photos',
+            'message' => 'Please upload 5 photos from Annual Day before Friday.',
+        ])->assertRedirect();
+
+        $this->post('/admin/logout');
+
+        // 3. Vellore Campus Admin logs in, sees both notifications, marks read, and publishes weekly blog
+        $this->post('/admin/login', [
+            'email' => 'vbcvellore@gmail.com',
+            'password' => 'Vbcvellore@123',
+        ]);
+
+        $this->get('/admin')
+            ->assertStatus(200)
+            ->assertSee('Weekly Blog Reminder (Monday)')
+            ->assertSee('Upload Annual Day Photos');
+
+        $this->post('/admin/blog', [
+            'title' => 'Science Expo Highlights at Vellore',
+            'category' => 'Campus Life',
+            'summary' => 'Students showcased 40+ working STEM models.',
+            'body' => 'Full weekly blog article body for Velammal Bodhi Campus Vellore.',
+        ])->assertRedirect();
+
+        $this->get('/blog')
+            ->assertStatus(200)
+            ->assertSee('Science Expo Highlights at Vellore');
+    }
 }
