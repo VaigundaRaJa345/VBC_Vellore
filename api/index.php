@@ -15,7 +15,7 @@ foreach ($tmpDirs as $dir) {
     }
 }
 
-$seedSource = __DIR__ . '/../database/vercel-seed.sqlite';
+$seedSource = __DIR__ . '/vercel-seed.sqlite';
 $seedHash = file_exists($seedSource) ? substr(md5_file($seedSource), 0, 10) : 'default';
 $dbPath = '/tmp/database-' . $seedHash . '.sqlite';
 

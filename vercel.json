@@ -3,7 +3,8 @@
   "version": 2,
   "functions": {
     "api/index.php": {
-      "runtime": "vercel-php@0.7.4"
+      "runtime": "vercel-php@0.7.4",
+      "includeFiles": "api/vercel-seed.sqlite"
     }
   },
   "routes": [
@@ -37,7 +38,6 @@
     "SESSION_DRIVER": "cookie",
     "CACHE_STORE": "array",
     "DB_CONNECTION": "sqlite",
-    "DB_DATABASE": "/tmp/database.sqlite",
     "VIEW_COMPILED_PATH": "/tmp/views",
     "ZOHO_WEBFORM_ACTION_URL": "https://crm.zoho.in/crm/WebToLeadForm",
     "ZOHO_XNQSJSDP": "52007449f1ef4a328e540a7bededdfd5913735db4b87583db12ddde39da25e16",
