@@ -16,8 +16,7 @@ foreach ($tmpDirs as $dir) {
 }
 
 $dbPath = '/tmp/database.sqlite';
-$firstBoot = ! file_exists($dbPath);
-if ($firstBoot) {
+if (! file_exists($dbPath)) {
     touch($dbPath);
 }
 
@@ -39,9 +38,11 @@ require __DIR__ . '/../vendor/autoload.php';
 $app = require __DIR__ . '/../bootstrap/app.php';
 $app->useStoragePath('/tmp/storage');
 
-if ($firstBoot) {
+$flagPath = '/tmp/vbc_seeded_v1.flag';
+if (! file_exists($flagPath)) {
     $kernel = $app->make(\Illuminate\Contracts\Console\Kernel::class);
     $kernel->call('migrate', ['--force' => true, '--seed' => true]);
+    @file_put_contents($flagPath, '1');
 }
 
 $app->handleRequest(\Illuminate\Http\Request::capture());
