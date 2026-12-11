@@ -85,7 +85,7 @@
     {{-- 1. Hero Section --}}
     <section class="relative bg-[#FFF8F1] border-b border-[#F3E8E2] py-14 md:py-20 overflow-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center">
-            <div class="lg:col-span-7 reveal">
+            <div class="lg:col-span-7">
                 <div class="flex items-center gap-3 mb-4">
                     <span class="h-px w-10 bg-[#E88820]"></span>
                     <span class="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#901820]">
@@ -115,7 +115,7 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-5 reveal reveal-delay-2">
+            <div class="lg:col-span-5">
                 <x-zoho-webform heading="Admissions Open 2027–28" subheading="Book a campus visit or request a callback from Vellore Admissions." :compact="true" />
             </div>
         </div>

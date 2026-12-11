@@ -15,8 +15,10 @@ foreach ($tmpDirs as $dir) {
     }
 }
 
-$dbPath = '/tmp/database.sqlite';
 $seedSource = __DIR__ . '/../database/vercel-seed.sqlite';
+$seedHash = file_exists($seedSource) ? substr(md5_file($seedSource), 0, 10) : 'default';
+$dbPath = '/tmp/database-' . $seedHash . '.sqlite';
+
 if (! file_exists($dbPath) && file_exists($seedSource)) {
     $tmpCopy = $dbPath . '.' . uniqid('', true);
     if (@copy($seedSource, $tmpCopy)) {
