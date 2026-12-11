@@ -19,9 +19,9 @@ class GeoLocationService
 
         if ($headerCountry || $headerCity) {
             return [
-                'country' => $headerCountry ?: 'Unknown',
-                'region' => $headerRegion,
-                'city' => $headerCity ?: 'Unknown',
+                'country' => $headerCountry ? urldecode($headerCountry) : 'Unknown',
+                'region' => $headerRegion ? urldecode($headerRegion) : null,
+                'city' => $headerCity ? urldecode($headerCity) : 'Unknown',
             ];
         }
 

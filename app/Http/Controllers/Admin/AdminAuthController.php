@@ -35,7 +35,12 @@ class AdminAuthController extends Controller
                 return redirect()->intended(route('admin.super.index'));
             }
 
-            return redirect()->intended(route('admin.dashboard'));
+            $intended = session()->pull('url.intended', '');
+            if ($intended && ! str_contains($intended, '/admin/super')) {
+                return redirect()->to($intended);
+            }
+
+            return redirect()->route('admin.dashboard');
         }
 
         return back()->withErrors([
